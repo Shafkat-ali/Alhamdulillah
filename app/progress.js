@@ -1,5 +1,5 @@
 export const storageKey = 'alhamdulillah.progress.v1';
-const empty = () => ({ letters: [], scores: {} });
+const empty = () => ({ letters: [], studied: [], scores: {} });
 let memory = empty();
 let storageAvailable = true;
 
@@ -13,6 +13,9 @@ function normalize(value) {
       result.scores[id] = score;
     }
   }
+  result.studied = Array.isArray(value?.studied) ?
+    [...new Set(value.studied.filter(id => typeof id === 'string'))] :
+    Object.keys(result.scores).filter(id => result.scores[id] >= passScore);
   return result;
 }
 
@@ -40,4 +43,4 @@ export function updateProgress(change) {
 }
 
 export const passScore = 75;
-export const completed = (progress, id) => (progress.scores[id] ?? 0) >= passScore;
+export const completed = (progress, id) => progress.studied.includes(id);

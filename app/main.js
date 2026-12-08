@@ -2,6 +2,7 @@ import { letters, regions } from './letters.js';
 import { basmala } from './quran-text.js';
 import { lessons, units } from './curriculum.js';
 import { audioLabel, playAudio, stopAudio, recordings, reciter, verseStarts } from './audio.js';
+import { quranSamples } from './quran-samples.js';
 import { drawProfile } from './diagram.js';
 import { readProgress, updateProgress, completed, passScore, storageKey } from './progress.js';
 
@@ -31,8 +32,8 @@ const status = () => '<p class="status" role="status" aria-live="polite">' + esc
 
 function route() {
   const [, section = 'learn', id] = location.hash.match(/^#([^/]+)(?:\/([^/]+))?$/) ?? [];
-  const lesson = section === 'lesson' ? lessons.find(item => item.id === id) : undefined;
-  return { section: lesson ? 'lesson' : ['learn', 'alphabet', 'articulation'].includes(section) ? section : 'learn', lesson };
+  const lesson = ['lesson', 'test'].includes(section) ? lessons.find(item => item.id === id) : undefined;
+  return { section: lesson || ['learn', 'alphabet', 'articulation', 'test'].includes(section) ? section : 'learn', lesson };
 }
 
 function header(title, description) {
@@ -60,7 +61,7 @@ function learning(progress) {
   }).join('');
   return '<section class="hero"><div class="hero-copy"><h1>Learn to read<br>Quranic Arabic.</h1>' +
     '<p>Start with your first letter. Build up to reading words and verses at your own pace.</p>' +
-    link(next ? total || Object.keys(progress.scores).length ? 'Continue learning' : 'Start learning' : 'Review the alphabet',
+    link(next ? total ? 'Continue learning' : 'Start learning' : 'Review the alphabet',
       'lesson/' + (next?.id ?? 'letters'), 'primary hero-cta') +
     link('Explore the alphabet', 'alphabet', 'hero-link') +
     '</div><div class="hero-art" aria-hidden="true"><div class="hero-inscription">' + arabic('الحمد لله') +
@@ -70,12 +71,16 @@ function learning(progress) {
     meter(total, lessons.length, 'Course progress') + '</div></div>' + roadmap;
 }
 
-function audioControl(id, preview) {
-  const label = audioLabel(id, preview);
-  if (!label) return '';
-  const note = recordings[id] ? '' :
-    '<small>Synthetic audio (unverified). Browser speech cannot teach Quranic pronunciation.</small>';
-  return '<div class="audio">' + button(speaker + ' ' + label, 'audio', id, 'secondary') + note + '</div>';
+function sampleControls(audioKey, samples) {
+  const reference = quranSamples[audioKey]?.reference;
+  if (!reference && !samples?.length) return '';
+  return (samples?.length ? '<section class="audio-samples" aria-label="Recorded Quran examples"><h3>Listen in a Quran word</h3>' +
+    '<div class="sample-grid">' + samples.map(id => {
+      const example = quranSamples[id];
+      return button(arabic(example.arabic) + '<span>' + speaker + ' ' + example.reference + '</span>', 'audio', id, 'secondary sample-tile');
+    }).join('') + '</div></section>' : '') +
+    '<p class="small audio-credit">' + (reference ? 'Quran example · ' + reference + '. ' : '') +
+    'Audio provided by <a href="https://quran.foundation/">Quran Foundation</a>.</p>';
 }
 
 function letterForms(letter) {
@@ -147,36 +152,47 @@ function articulation() {
     '</div></div></section>';
 }
 
+function lessonAdvance(lesson) {
+  if (step < lesson.cards.length - 1) return button('Next card', 'next', '', 'primary');
+  const next = lessons[lessons.indexOf(lesson) + 1];
+  const label = !next ? 'Finish course' : next.unit === lesson.unit ? 'Next lesson' :
+    'Start Unit ' + (next.unit + 1) + ' · ' + units[next.unit].title;
+  return button(label, 'finish-lesson', '', 'primary');
+}
+
 function lessonView(lesson) {
   if (lesson.id === 'reading') return readerView(lesson);
   const card = lesson.cards[step];
-  const last = step === lesson.cards.length - 1;
   const audioId = card.audioKey ?? lesson.id + '-' + (step + 1);
   const glyphs = card.letters?.map(letter => button(arabic(letter.glyph) + '<span>' + letter.name + '</span>' + speaker,
-    'audio', 'name-' + letter.id, 'secondary')).join('');
-  const glyph = audioLabel(audioId, card.speech) ?
+    'audio', (lesson.id === 'makharij' ? 'letter-' : 'name-') + letter.id, 'secondary')).join('');
+  const glyph = audioLabel(audioId) ?
     button(arabic(card.arabic) + speaker, 'audio', audioId, 'study-glyph playable-glyph') :
     '<div class="study-glyph">' + arabic(card.arabic) + '</div>';
   const instructions = card.steps ?
     '<ol class="practice-steps">' + card.steps.map(instruction => '<li>' + escape(instruction) + '</li>').join('') + '</ol>' :
     '<p>' + escape(card.body) + '</p>';
+  const firstInUnit = lessons.find(item => item.unit === lesson.unit);
+  const transition = step === 0 && lesson === firstInUnit ? units[lesson.unit].transition : '';
   return '<div class="lesson-nav">' + link('Learning path', 'learn', 'back-link') +
     '<span>Lesson ' + (lessons.indexOf(lesson) + 1) + ' · ' + units[lesson.unit].title + '</span></div>' +
     '<div class="page-heading"><h1>' + lesson.title + '</h1><p>' + lesson.description + '</p></div>' +
+    (transition ? '<p class="unit-transition">' + escape(transition) + '</p>' : '') +
     '<section class="panel study' + (card.steps ? ' guided-study' : '') + '"><div class="study-meta"><span>Card ' + (step + 1) + ' of ' + lesson.cards.length +
     '</span>' + meter(step + 1, lesson.cards.length, 'Lesson cards') + '</div>' +
     (glyphs ? '<div class="study-letters" dir="rtl">' + glyphs + '</div>' : glyph) +
     '<h2 id="card-heading" tabindex="-1">' + card.heading + '</h2>' + instructions +
-    audioControl(audioId, card.speech) + audioStatus() +
+    (audioLabel(audioId) ? '<div class="audio">' + button(speaker + ' ' +
+      (audioId.startsWith('joining-') ? 'Hear the letter names' : audioLabel(audioId)), 'audio', audioId, 'secondary') + '</div>' : '') +
+    sampleControls(audioId, card.samples) + audioStatus() +
     (glyphs ? link('Open the full alphabet', 'alphabet', 'back-link') : '') +
     (lesson.id === 'quran-openings' ? '<p class="small">Arabic text from the <a href="https://tanzil.net/">Tanzil Project</a>.</p>' : '') +
     (lesson.id === 'makharij' ? link('Open articulation map', 'articulation', 'back-link') : '') +
     '<div class="actions">' + (step ? button('Previous card', 'previous', '', 'secondary') : '') +
-    button(last ? 'Take the quiz' : 'Next card', last ? 'start-quiz' : 'next', '', 'primary') + '</div></section>';
+    lessonAdvance(lesson) + '</div></section>';
 }
 
 function readerView(lesson) {
-  const last = step === lesson.cards.length - 1;
   const card = lesson.cards[step];
   const passage = lesson.cards.map((verse, index) => {
     const active = readerGuided && index === step;
@@ -211,7 +227,7 @@ function readerView(lesson) {
     (readerGuided ? '<aside class="panel reading-guide"><span class="guide-step">Verse ' + (step + 1) + ' of ' + lesson.cards.length +
       '</span><h2 id="card-heading" tabindex="-1">' + card.heading + '</h2><p>' + card.body + '</p>' +
       '<div class="actions">' + (step ? button('Previous card', 'previous', '', 'secondary') : '') +
-      button(last ? 'Take the quiz' : 'Next card', last ? 'start-quiz' : 'next', '', 'primary') + '</div></aside>' : '') +
+      lessonAdvance(lesson) + '</div></aside>' : '') +
     '</div>';
 }
 
@@ -224,18 +240,32 @@ function choices(question) {
   return options;
 }
 
+function testCatalog(progress) {
+  const groups = units.map((unit, index) => '<section class="unit"><div class="unit-heading">' +
+    '<span class="unit-index">Unit ' + (index + 1) + '</span><h2>' + unit.title + '</h2></div><ul>' +
+    lessons.filter(lesson => lesson.unit === index).map(lesson => {
+      const score = progress.scores[lesson.id];
+      return '<li><a class="lesson-link" href="#test/' + lesson.id + '"><span class="lesson-info"><strong>' + lesson.title +
+        '</strong></span><span class="lesson-state">' + (score === undefined ? 'Start test' : 'Best ' + score + '%') + '</span></a></li>';
+    }).join('') + '</ul></section>').join('');
+  return header('Test', 'Choose any lesson to test what you know. You can work through the lessons without taking a test.') + groups;
+}
+
+function newQuiz(lesson) {
+  return { index: 0, correct: 0, options: choices(lesson.questions[0]) };
+}
+
 function quizView(lesson) {
   const { index, selected, score, options } = quiz;
-  const base = '<div class="lesson-nav">' + button('Back to lesson', 'study', '', 'secondary') +
-    '<span>Practice quiz</span></div><div class="page-heading"><h1>' + lesson.title + '</h1></div>';
+  const base = '<div class="lesson-nav">' + link('All tests', 'test', 'back-link') +
+    link('Review lesson', 'lesson/' + lesson.id, 'back-link') + '</div><div class="page-heading"><h1>' + lesson.title + '</h1></div>';
   if (score !== undefined) {
     const passed = score >= passScore;
-    const next = lessons[lessons.indexOf(lesson) + 1];
     return base + '<section class="panel study quiz-result"><h2 id="card-heading" tabindex="-1">' +
-      (passed ? 'Lesson complete' : 'Keep practicing') + '</h2><div class="score">' + score + '%</div><p>' +
-      quiz.correct + ' of ' + lesson.questions.length + ' correct. Complete this lesson with ' + passScore + '% or higher.</p>' +
+      (passed ? 'Test passed' : 'Keep practicing') + '</h2><div class="score">' + score + '%</div><p>' +
+      quiz.correct + ' of ' + lesson.questions.length + ' correct. The passing score is ' + passScore + '%.</p>' +
       status() + '<div class="actions">' + button('Retry quiz', 'start-quiz', '', 'secondary') +
-      (passed && next ? link('Next lesson', 'lesson/' + next.id, 'primary') : link('Return to learning path', 'learn', 'primary')) +
+      link('Choose another test', 'test', 'primary') +
       '</div></section>';
   }
   const question = lesson.questions[index];
@@ -262,10 +292,12 @@ function render(focus) {
   stopAudio();
   const { section, lesson } = route();
   const progress = readProgress();
-  const views = { learn: learning, alphabet, articulation };
-  content.innerHTML = lesson ? quiz ? quizView(lesson) : lessonView(lesson) : views[section](progress);
+  const views = { learn: learning, alphabet, articulation, test: testCatalog };
+  if (section === 'test' && lesson) quiz ??= newQuiz(lesson);
+  content.innerHTML = lesson ? (section === 'test' ? quizView(lesson) : lessonView(lesson)) : views[section](progress);
+  const activeTab = section === 'lesson' ? (lesson.id === 'reading' ? 'lesson/reading' : 'learn') : section;
   for (const item of document.querySelectorAll('nav a')) {
-    if (item.hash === '#' + (lesson?.id === 'reading' ? 'lesson/reading' : lesson ? 'learn' : section)) item.setAttribute('aria-current', 'page');
+    if (item.hash === '#' + activeTab) item.setAttribute('aria-current', 'page');
     else item.removeAttribute('aria-current');
   }
   const canvas = content.querySelector('canvas');
@@ -294,15 +326,22 @@ function record(change) {
   if (!updateProgress(change)) storageWarning = storageMessage;
 }
 
-function playPreview(id, lesson) {
-  const preview = id.startsWith('letter-') ?
-    letters.find(letter => letter.id === id.slice(7))?.speech : lesson?.cards[step].speech;
+function playPreview(id) {
   const label = content.querySelector('.audio-status');
   if (!label) return;
   label.textContent = 'Loading audio…';
   const stop = content.querySelector('[data-action="stop-recitation"]');
   if (!stop) {
-    playAudio(id, preview, message => { label.textContent = message; });
+    const controls = content.querySelectorAll('.study button[data-action="audio"]');
+    for (const control of controls) {
+      control.toggleAttribute('data-listening', control.dataset.value === id);
+    }
+    playAudio(id, message => {
+      label.textContent = message;
+      if (message === 'Recording finished.' || message === 'This recording could not be played.') {
+        for (const control of controls) control.removeAttribute('data-listening');
+      }
+    });
     return;
   }
   stop.disabled = false;
@@ -313,7 +352,7 @@ function playPreview(id, lesson) {
   };
   const wholeChapter = id === 'reading-full';
   highlight(wholeChapter ? -1 : Number(id.slice('reading-'.length)) - 1);
-  playAudio(id, preview, message => {
+  playAudio(id, message => {
     label.textContent = message;
     if (message === 'Recording finished.' || message === 'This recording could not be played.') {
       stop.disabled = true;
@@ -363,7 +402,7 @@ content.addEventListener('click', event => {
       render('[data-action="practice"]');
       break;
     case 'audio':
-      playPreview(value, lesson);
+      playPreview(value);
       break;
     case 'reader-mode':
       readerGuided = value === 'guided';
@@ -376,7 +415,7 @@ content.addEventListener('click', event => {
     case 'play-verse':
       step = Number(value);
       render('[data-action="play-verse"][data-value="' + value + '"]');
-      playPreview('reading-' + (step + 1), lesson);
+      playPreview('reading-' + (step + 1));
       break;
     case 'stop-recitation':
       stopAudio();
@@ -390,12 +429,16 @@ content.addEventListener('click', event => {
       step += action === 'next' ? 1 : -1;
       render('#card-heading');
       break;
-    case 'study':
-      quiz = undefined;
-      render('#card-heading');
+    case 'finish-lesson': {
+      record(progress => completed(progress, lesson.id) ? progress : ({
+        ...progress, studied: [...progress.studied, lesson.id],
+      }));
+      const next = lessons[lessons.indexOf(lesson) + 1];
+      location.hash = next ? 'lesson/' + next.id : 'learn';
       break;
+    }
     case 'start-quiz':
-      quiz = { index: 0, correct: 0, options: choices(lesson.questions[0]) };
+      quiz = newQuiz(lesson);
       render('#card-heading');
       break;
     case 'answer':
@@ -423,14 +466,6 @@ content.addEventListener('click', event => {
 document.querySelector('#skip').addEventListener('click', event => {
   event.preventDefault();
   content.focus();
-});
-document.querySelector('.main-nav a[href="#lesson/reading"]').addEventListener('click', () => {
-  if (route().lesson?.id === 'reading' && quiz) {
-    quiz = undefined;
-    render();
-    content.focus();
-    window.scrollTo(0, 0);
-  }
 });
 window.addEventListener('hashchange', navigate);
 window.addEventListener('storage', event => {

@@ -29,14 +29,18 @@ test('diagram hotspots update instructions and open the matching letter', async 
   await expect(page.getByText(/upper throat, nearest the mouth, with voice/)).toBeVisible();
 });
 
-test('labels synthetic previews and reports an unavailable voice', async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(window.speechSynthesis, 'getVoices', { value: () => [] });
+test('plays the Quran word for a short vowel without synthesizing the isolated syllable', async ({ page }) => {
+  let requested = false;
+  await page.route('https://audio.qurancdn.com/wbw/002_154_010.mp3', async route => {
+    requested = true;
+    await route.fulfill({ path: 'audio/letters/ba.mp3', contentType: 'audio/mpeg' });
   });
   await page.goto('./#lesson/vowels');
-  await page.getByRole('button', { name: 'Play synthetic preview' }).click();
-  await expect(page.getByText(/Synthetic audio \(unverified\)/)).toBeVisible();
-  await expect(page.getByText('No Arabic preview voice is available in this browser.')).toBeVisible();
+  await expect(page.getByText('بَ', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'بَ', exact: true })).toHaveCount(0);
+  await page.getByRole('region', { name: 'Recorded Quran examples' }).getByText('بَلْ', { exact: true }).click();
+  await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
+  expect(requested).toBe(true);
 });
 
 test('a configured verse recording loads and plays under the GitHub Pages subpath', async ({ page }) => {
@@ -66,22 +70,14 @@ test('a configured verse recording loads and plays under the GitHub Pages subpat
   await expect(page.getByText('Recording finished.')).toBeVisible();
 });
 
-test('uses an available Arabic voice for an explicitly requested preview', async ({ page }) => {
-  await page.addInitScript(() => {
-    const spoken = [];
-    window.previewCalls = spoken;
-    Object.defineProperty(window.speechSynthesis, 'getVoices', { value: () => [{ lang: 'ar-SA' }] });
-    Object.defineProperty(window.speechSynthesis, 'speak', {
-      value: utterance => spoken.push({ text: utterance.text, lang: utterance.lang }),
-    });
-    window.SpeechSynthesisUtterance = class {
-      constructor(text) { this.text = text; }
-    };
-  });
-  await page.goto('./#lesson/vowels');
-  await page.getByRole('button', { name: 'Play synthetic preview' }).click();
-  await expect(page.getByText('Playing synthetic audio (unverified).')).toBeVisible();
-  expect(await page.evaluate(() => window.previewCalls)).toEqual([{ text: 'بَ', lang: 'ar-SA' }]);
+test('plays the two names of a joined pair from the bundled recording', async ({ page }) => {
+  await page.goto('./#lesson/joining');
+  await page.getByRole('button', { name: 'Next card' }).click();
+  await Promise.all([
+    page.waitForResponse(response => response.url().endsWith('/audio/pairs/ba-ta.mp3') && response.ok()),
+    page.getByRole('button', { name: 'Hear the letter names' }).click(),
+  ]);
+  await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
 });
 
 test('taps a letter to play its human recording and replays the large glyph', async ({ page }) => {

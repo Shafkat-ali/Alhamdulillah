@@ -3,25 +3,22 @@ import { lessons } from '../app/curriculum.js';
 import { alIkhlas, basmala } from '../app/quran-text.js';
 import { storageKey } from '../app/progress.js';
 
-test('opens all lesson cards and retains completion on the learning path', async ({ page }) => {
+test('continues through all three units without opening a test', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('./');
   await page.getByRole('link', { name: 'Start learning' }).click();
-  for (const lesson of lessons) {
+  for (const [index, lesson] of lessons.entries()) {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
     for (let cardIndex = 1; cardIndex < lesson.cards.length; cardIndex++) {
       await page.getByRole('button', { name: 'Next card' }).click();
     }
-    await page.getByRole('button', { name: 'Take the quiz' }).click();
-    for (const [index, question] of lesson.questions.entries()) {
-      await page.getByRole('button', { name: question.correct, exact: true }).click();
-      await expect(page.locator('#quiz-feedback')).toContainText('Correct.');
-      await expect(page.locator('#quiz-feedback')).toBeFocused();
-      await page.getByRole('button', { name: index === lesson.questions.length - 1 ? 'See results' : 'Next question' }).click();
-    }
-    await expect(page.getByRole('heading', { name: 'Lesson complete' })).toBeVisible();
-    await page.getByRole('link', { name: lesson === lessons.at(-1) ? 'Return to learning path' : 'Next lesson' }).click();
+    await expect(page.getByRole('button', { name: 'Take the quiz' })).toHaveCount(0);
+    const next = lessons[index + 1];
+    const action = !next ? 'Finish course' : next.unit === lesson.unit ? 'Next lesson' :
+      new RegExp('Start Unit ' + (next.unit + 1));
+    await page.getByRole('button', { name: action }).click();
+    if (next && next.unit !== lesson.unit) await expect(page.locator('.unit-transition')).toBeVisible();
   }
   await page.reload();
   await expect(page.getByRole('progressbar', { name: 'Course progress' })).toHaveAttribute('value', String(lessons.length));
@@ -31,9 +28,10 @@ test('opens all lesson cards and retains completion on the learning path', async
 });
 
 test('shows incorrect feedback, scores a retry, and preserves the best score', async ({ page }) => {
-  await page.goto('./#lesson/sukoon');
-  await page.getByRole('button', { name: 'Next card' }).click();
-  await page.getByRole('button', { name: 'Take the quiz' }).click();
+  await page.goto('./');
+  await page.getByRole('navigation').getByRole('link', { name: 'Test', exact: true }).click();
+  await page.getByRole('link', { name: /Sukoon.*Start test/ }).click();
+  await expect(page).toHaveURL(/#test\/sukoon$/);
   async function finish(first, second) {
     await page.getByRole('button', { name: first, exact: true }).click();
     await expect(page.locator('#quiz-feedback')).toContainText(first === 'Nūn' ? 'Correct.' : 'Try this pattern again');
@@ -42,12 +40,14 @@ test('shows incorrect feedback, scores a retry, and preserves the best score', a
     await page.getByRole('button', { name: 'See results' }).click();
   }
   await finish('Nūn', 'No vowel follows Mīm');
-  await expect(page.getByRole('heading', { name: 'Lesson complete' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Test passed' })).toBeVisible();
   await page.getByRole('button', { name: 'Retry quiz' }).click();
   await finish('Mīm', 'Add a short a');
   await expect(page.getByRole('heading', { name: 'Keep practicing' })).toBeVisible();
-  await page.getByRole('link', { name: 'Return to learning path' }).click();
+  await page.getByRole('link', { name: 'Choose another test' }).click();
+  await expect(page.getByRole('link', { name: /Sukoon.*Best 100%/ })).toBeVisible();
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).scores.sukoon, storageKey)).toBe(100);
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).studied, storageKey)).toEqual([]);
 });
 
 test('keeps studying when browser storage is unavailable', async ({ page }) => {
@@ -102,9 +102,9 @@ test('reads the complete Arabic passage and plays recitation in place', async ({
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
   await expect(page.locator('.audio-status')).toHaveText('Playback stopped.');
   await expect(passage.locator('[data-listening]')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Take the quiz' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Finish course' })).toBeVisible();
   await page.getByRole('button', { name: 'Read only' }).click();
-  await expect(page.getByRole('button', { name: 'Take the quiz' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Finish course' })).toHaveCount(0);
   await expect(passage.locator('.verse-text')).toHaveCount(4);
   await Promise.all([
     page.waitForResponse(response => response.url().endsWith('/audio/al-ikhlas/full.mp3') && response.ok()),
@@ -112,6 +112,6 @@ test('reads the complete Arabic passage and plays recitation in place', async ({
   ]);
   await expect(page.locator('.audio-status')).toContainText('Aaqib Azeez');
   await page.getByRole('button', { name: 'Guided practice' }).click();
-  await expect(page.getByRole('button', { name: 'Take the quiz' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Finish course' })).toBeVisible();
   expect(await page.locator('body').evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(await page.locator('body').evaluate(body => innerWidth));
 });

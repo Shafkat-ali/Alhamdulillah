@@ -8,7 +8,8 @@ Alhamdulillah is a self-paced introduction to Quranic Arabic reading for childre
 - Use a five-region articulation map with keyboard-accessible hotspots and links to relevant letters.
 - Follow 13 lessons in three units. The first unit follows the early Qaida sequence: single letters, joined pairs, the letter names at the start of surahs, and the three short vowels. Then blend two-letter words before trying three letters.
 - Practice Tanween, Madd, Sukoon, and Shaddah in Reading Marks. Quran Reading covers selected Quranic words, Makharij, introductory Tajweed, and Al-Ikhlas.
-- Get feedback after each quiz answer and retry as often as needed. A score of 75% completes a lesson. The learning path uses browser-saved quiz results to mark completed lessons and suggest the next one.
+- Continue directly from one lesson or unit to the next. The learning path saves completion when you finish the last card.
+- Open **Test** to check a topic whenever you want. Tests give immediate feedback and save the best score separately. A passing test score is 75%.
 - Open Quran Reading to see all four verses of Al-Ikhlas. Tap a verse to hear it in place or play the whole surah. Switch between guided practice and reading only and adjust the Arabic text size.
 
 ## Run and test locally
@@ -28,7 +29,7 @@ npx playwright install chromium
 npm test
 ```
 
-Playwright covers the full lesson path, wrong answers and retries, progress persistence, storage failures, letter forms, diagram navigation, and recorded and synthetic playback flows. It runs on desktop Chromium and an emulated Pixel 7. To use an installed Chrome or Edge for local verification, set `ALHAMDULILLAH_BROWSER` to `chrome` or `msedge`.
+Playwright covers the path across all three units, optional tests and retries, progress persistence, storage failures, letter forms, diagram navigation, local audio, and streamed word playback with a test fixture. It runs on desktop Chromium and an emulated Pixel 7. To use an installed Chrome or Edge for local verification, set `ALHAMDULILLAH_BROWSER` to `chrome` or `msedge`.
 
 ## Deploy to GitHub Pages
 
@@ -42,6 +43,7 @@ In the GitHub repository, choose **Settings → Pages → Build and deployment �
 | `app/letters.js` | Letter inventory, articulation cues, and regions |
 | `app/curriculum.js` | Units, lesson cards, and quizzes |
 | `app/quran-text.js` | Verbatim Tanzil Uthmani text for Al-Ikhlas and its copyright notice |
+| `app/quran-samples.js` | Quran word text, verse references, and matched on-demand audio |
 | `app/main.js` | Navigation and learning interactions |
 | `app/progress.js` | Versioned local storage and completion rules |
 | `app/audio.js`, `audio/` | Recording manifest, files, and optional preview playback |
@@ -60,7 +62,7 @@ Place licensed, teacher-reviewed MP3, Ogg, or WAV files under `audio/`. Add an e
 
 With a matching entry the app plays the recording and reports playback errors. Record the reader, permission or license, reviewer, Quran reference or drill, and recitation tradition with each contribution.
 
-The 28 letter-name clips and 28 letter-sound clips are recorded by Ruaa GHAREEB, supplied through AmalKit’s CC BY-SA 4.0 conversion of the Wikimedia Commons originals. Joining-position squares play the sound of the displayed letter in every position. Optional browser-generated previews for drills such as the short vowels are labeled **synthetic audio (unverified)** and depend on Arabic voice availability. Al-Ikhlas plays the bundled CC0 Hafs listening sample by Aaqib Azeez. See [audio/README.md](audio/README.md) for attribution and review status.
+The 28 letter-name clips and 28 letter-sound clips are recorded by Ruaa GHAREEB, supplied through AmalKit’s CC BY-SA 4.0 conversion of the Wikimedia Commons originals. Joined pairs without vowel marks play the letter names in right-to-left order. Short-vowel and other mark drills show the isolated form and offer a recorded Quran word that demonstrates the mark. The word clips play from Quran Foundation and need an internet connection. Al-Ikhlas plays the bundled CC0 Hafs listening sample by Aaqib Azeez. See [audio/README.md](audio/README.md) for source research, attribution, and review status.
 
 ## Listening resources
 

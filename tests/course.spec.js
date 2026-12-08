@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { lessons } from '../app/curriculum.js';
+import { alIkhlas, basmala } from '../app/quran-text.js';
 
 test('opens all lesson cards and completes the course with persisted achievements', async ({ page }) => {
   const errors = [];
@@ -58,4 +59,26 @@ test('keeps studying when browser storage is unavailable', async ({ page }) => {
   await expect(page.getByText('This browser could not save changes.', { exact: false })).toBeVisible();
   await page.getByRole('link', { name: 'Progress' }).click();
   await expect(page.getByRole('progressbar', { name: 'Letters practiced' })).toHaveAttribute('value', '1');
+});
+
+test('reads the complete Arabic passage with adjustable type and linked recitation', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('link', { name: 'Quran reading', exact: true }).click();
+  const passage = page.getByRole('region', { name: 'Surat Al-Ikhlas verses' });
+  await expect(passage.locator('.basmala')).toHaveText(basmala);
+  await expect(passage.locator('.verse-text')).toHaveText(alIkhlas);
+  await expect(passage.locator('.verse-text').first()).toHaveAttribute('dir', 'rtl');
+  await expect(page.getByRole('link', { name: 'Listen to verse 4' })).toHaveAttribute('href', 'https://quran.com/al-ikhlas/4');
+  await page.getByRole('button', { name: 'Large text' }).click();
+  await expect(page.getByRole('button', { name: 'Large text' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(passage).toHaveClass(/passage-size-2/);
+  await page.getByRole('button', { name: '112:4', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Take the quiz' })).toBeVisible();
+  await page.getByRole('button', { name: 'Read only' }).click();
+  await expect(page.getByRole('button', { name: 'Take the quiz' })).toHaveCount(0);
+  await expect(passage.locator('.verse-text')).toHaveCount(4);
+  await expect(page.getByRole('link', { name: 'Listen on Quran.com' })).toBeVisible();
+  await page.getByRole('button', { name: 'Guided practice' }).click();
+  await expect(page.getByRole('button', { name: 'Take the quiz' })).toBeVisible();
+  expect(await page.locator('body').evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(await page.locator('body').evaluate(body => innerWidth));
 });

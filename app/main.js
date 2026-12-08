@@ -1,4 +1,5 @@
 import { letters, regions } from './letters.js';
+import { basmala } from './quran-text.js';
 import { lessons, units } from './curriculum.js';
 import { audioLabel, playAudio, stopAudio, recordings } from './audio.js';
 import { drawProfile } from './diagram.js';
@@ -9,6 +10,8 @@ const storageMessage = 'This browser could not save changes. Progress will last 
 let letterId = letters[0].id;
 let regionId = regions[0].id;
 let step = 0;
+let readerSize = 1;
+let readerGuided = true;
 let quiz;
 let storageWarning = '';
 let previousHash = '';
@@ -27,7 +30,7 @@ const status = () => '<p class="status" role="status" aria-live="polite">' + esc
 
 function route() {
   const [, section = 'learn', id] = location.hash.match(/^#([^/]+)(?:\/([^/]+))?$/) ?? [];
-  const lesson = section === 'lesson' && lessons.find(item => item.id === id);
+  const lesson = section === 'lesson' ? lessons.find(item => item.id === id) : undefined;
   return { section: lesson ? 'lesson' : ['learn', 'alphabet', 'articulation', 'progress'].includes(section) ? section : 'learn', lesson };
 }
 
@@ -57,9 +60,9 @@ function learning(progress) {
     '<p>Start with your first letter. Build up to reading words and verses at your own pace.</p>' +
     link(next ? total || Object.keys(progress.scores).length ? 'Continue learning' : 'Start learning' : 'Review the alphabet',
       'lesson/' + (next?.id ?? 'letters'), 'primary hero-cta') +
-    '</div><div class="hero-art" aria-hidden="true"><span class="orbit"></span><span class="star star-a">✦</span><span class="star star-b">✧</span>' +
-    '<span class="hero-tile tile-a">' + arabic('ج') + '</span><span class="hero-tile tile-b">' + arabic('أ') +
-    '</span><span class="hero-tile tile-c">' + arabic('بَ') + '</span></div></section>' +
+    link('Explore the alphabet', 'alphabet', 'hero-link') +
+    '</div><div class="hero-art" aria-hidden="true"><div class="hero-inscription">' + arabic('الحمد لله') +
+    '<span>Alhamdulillah</span></div></div></section>' +
     '<div class="course-head"><div><h2>Learning path</h2><p>Follow the lessons in order or review any topic.</p></div>' +
     '<div class="course-meter"><span>' + total + ' of ' + lessons.length + ' lessons complete</span>' +
     meter(total, lessons.length, 'Course progress') + '</div></div>' + roadmap;
@@ -75,17 +78,30 @@ function audioControl(id, preview) {
 
 function letterDetail(letter, progress) {
   const learned = progress.letters.includes(letter.id);
-  const forms = [letter.glyph, letter.joinsNext ? letter.glyph + 'ـ' : '—',
-    letter.joinsNext ? 'ـ' + letter.glyph + 'ـ' : '—', 'ـ' + letter.glyph];
-  return '<section class="panel letter-detail" aria-label="Letter details"><button type="button" class="letter-feature" data-action="audio" data-value="letter-' +
+  const position = letters.indexOf(letter);
+  const start = letter.glyph + (letter.joinsNext ? 'ـ' : '');
+  const shapes = (className, rows) => '<dl class="forms ' + className + '">' + rows.map(([label, glyph]) =>
+    '<div><dt>' + label + '</dt><dd>' + arabic(glyph) + '</dd></div>').join('') + '</dl>';
+  const vowels = letter.id === 'alif' ? ['أَ', 'إِ', 'أُ', 'أْ'] :
+    ['َ', 'ِ', 'ُ', 'ْ'].map(mark => letter.glyph + mark);
+  return '<section class="panel letter-detail" aria-label="Letter details"><div class="letter-focus">' +
+    '<button type="button" class="letter-feature" data-action="audio" data-value="letter-' +
     letter.id + '" aria-label="Play the sound for ' + letter.name + '">' + arabic(letter.glyph) + speaker +
-    '</button><div class="letter-copy"><h2>' + letter.name + '</h2><p>' + letter.cue + '</p>' +
-    '<dl class="forms">' + forms.map((value, index) => '<div><dt>' + ['Isolated', 'Beginning', 'Middle', 'Final'][index] +
-      '</dt><dd>' + (value === '—' ? '<span aria-label="No joined form">—</span>' : arabic(value)) +
-      '</dd></div>').join('') + '</dl>' +
-    (letter.joinsNext ? '' : '<p class="small">This letter can join to the preceding letter and leaves a break before the next one.</p>') +
+    '</button><div class="letter-copy"><h2>' + letter.name + '</h2><div class="letter-listen">' +
+    button(speaker + ' Hear sound', 'audio', 'letter-' + letter.id, 'primary') +
+    button(speaker + ' Hear name', 'audio', 'name-' + letter.id, 'secondary') +
+    '</div></div></div>' + audioStatus() + '<p>' + letter.cue + '</p>' +
+    '<h3>Letter shapes</h3>' + shapes('joining-forms',
+      [['Isolated', letter.glyph], ['Beginning', start], ['Middle', 'ـ' + start], ['Final', 'ـ' + letter.glyph]]) +
+    '<h3>' + (letter.id === 'alif' ? 'Hamzah on Alif' : 'With reading marks') + '</h3>' +
+    shapes('vowel-forms', ['Fathah', 'Kasrah', 'Dammah', 'Sukoon'].map((name, index) => [name, vowels[index]])) +
+    (letter.joinsNext ? '' : '<p class="small">Notice the break after this letter, even in the middle of a word.</p>') +
+    '<div class="letter-controls">' +
+    (position > 0 ? button('Previous', 'letter-step', letters[position - 1].id, 'secondary') : '<button type="button" class="secondary" disabled>Previous</button>') +
     button(learned ? '✓ Practiced · Undo' : 'Mark as practiced', 'practice', letter.id, learned ? 'secondary' : 'primary') +
-    status() + '</div></section>';
+    (position < letters.length - 1 ? button('Next letter', 'letter-step', letters[position + 1].id, 'secondary') :
+      '<button type="button" class="secondary" disabled>Next letter</button>') +
+    '</div>' + status() + '</section>';
 }
 
 function alphabet(progress) {
@@ -94,10 +110,15 @@ function alphabet(progress) {
     letter.id + '" aria-pressed="' + (letter === selected) + '" aria-label="Play ' + letter.name +
     (progress.letters.includes(letter.id) ? ', practiced' : '') + '">' + arabic(letter.glyph) + speaker + '<span dir="ltr">' +
     letter.name + (progress.letters.includes(letter.id) ? ' <span aria-label="practiced">✓</span>' : '') + '</span></button>').join('');
-  return header('Arabic alphabet', 'Tap any letter to hear its sound. Scroll below the grid for the selected letter’s forms and articulation cue.') +
-    audioStatus() + '<section class="letter-grid" dir="rtl" aria-label="28 Arabic letters">' + grid + '</section>' +
-    letterDetail(selected, progress) +
-    '<p class="small audio-credit">Letter sound recordings by Ruaa GHAREEB, via <a href="https://amalkit.com/arabic-alphabet">AmalKit</a> ' +
+  const practiced = letters.filter(letter => progress.letters.includes(letter.id)).length;
+  return header('Arabic alphabet', 'Tap a letter to hear it. Compare how it looks on its own, in a word, and with reading marks.') +
+    button('Browse all 28 letters', 'jump-chart', '', 'secondary jump-chart') +
+    '<div class="alphabet-workspace">' + letterDetail(selected, progress) +
+    '<section class="panel letter-chart" aria-labelledby="chart-title"><div class="chart-heading"><h2 id="chart-title" tabindex="-1">All 28 letters</h2>' +
+    '<span>' + practiced + ' practiced</span></div><p class="small">Start at the top right.</p>' +
+    '<section class="letter-grid" dir="rtl" aria-label="28 Arabic letters">' + grid + '</section>' +
+    meter(practiced, letters.length, 'Letters practiced') + '</section></div>' +
+    '<p class="small audio-credit">Letter recordings by Ruaa GHAREEB, via <a href="https://amalkit.com/arabic-alphabet">AmalKit</a> ' +
     'and <a href="https://commons.wikimedia.org/wiki/Special:ListFiles/Ruaa_GHAREEB">Wikimedia Commons</a>. ' +
     '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Use a teacher for Quranic pronunciation.</p>';
 }
@@ -144,6 +165,7 @@ function lessonAudio(lesson, card) {
 }
 
 function lessonView(lesson) {
+  if (lesson.id === 'reading') return readerView(lesson);
   const card = lesson.cards[step];
   const last = step === lesson.cards.length - 1;
   const audioId = lesson.id + '-' + (step + 1);
@@ -164,6 +186,51 @@ function lessonView(lesson) {
     (lesson.id === 'makharij' ? link('Open articulation map', 'articulation', 'back-link') : '') +
     '<div class="actions">' + (step ? button('Previous card', 'previous', '', 'secondary') : '') +
     button(last ? 'Take the quiz' : 'Next card', last ? 'start-quiz' : 'next', '', 'primary') + '</div></section>';
+}
+
+function readerView(lesson) {
+  const last = step === lesson.cards.length - 1;
+  const card = lesson.cards[step];
+  const listen = (label, suffix, variant) => '<a class="' + variant + '" href="https://quran.com/al-ikhlas' +
+    suffix + '" target="_blank" rel="noopener">' + speaker + ' ' + label + '</a>';
+  const passage = lesson.cards.map((verse, index) => {
+    const reference = '112:' + (index + 1);
+    const active = readerGuided && index === step;
+    const recordingId = 'reading-' + (index + 1);
+    const playback = recordings[recordingId] ?
+      button(speaker + ' Play verse ' + (index + 1), 'audio', recordingId, 'secondary') :
+      listen('Listen to verse ' + (index + 1), '/' + (index + 1), 'verse-listen');
+    return '<li class="verse' + (active ? ' verse-current' : '') + '"><div class="verse-top">' +
+      (readerGuided ? '<button type="button" class="verse-number" data-action="select-verse" data-value="' + index +
+        '" aria-pressed="' + active + '" title="Show the reading cue">' + reference + '</button>' :
+        '<span class="verse-number">' + reference + '</span>') +
+      playback + '</div>' +
+      '<p class="verse-text" lang="ar" dir="rtl">' + escape(verse.arabic) + '</p>' +
+      (active ? '<p class="inline-cue">' + escape(verse.body) + '</p>' : '') + '</li>';
+  }).join('');
+  const viewButton = (label, value, active) =>
+    '<button type="button" class="reader-toggle" data-action="reader-mode" data-value="' + value +
+    '" aria-pressed="' + active + '">' + label + '</button>';
+  return '<div class="lesson-nav">' + link('Learning path', 'learn', 'back-link') +
+    '<span>Quran reading practice</span></div><header class="reader-heading"><div><h1>' + lesson.title + '</h1><p>Surah 112 · 4 verses</p></div>' +
+    '<span class="reader-title-ar">' + arabic('سُورَةُ الإِخْلَاصِ') + '</span></header>' +
+    '<div class="reader-tools"><div class="reader-switch" aria-label="Reading mode" role="group">' +
+    viewButton('Guided practice', 'guided', readerGuided) + viewButton('Read only', 'read', !readerGuided) +
+    '</div><div class="reader-sizes" aria-label="Arabic text size" role="group">' +
+    ['Compact', 'Standard', 'Large'].map((name, index) => '<button type="button" class="reader-toggle size-option" ' +
+      'aria-label="' + name + ' text" aria-pressed="' + (index === readerSize) +
+      '" data-action="reader-size" data-value="' + index + '">A</button>').join('') +
+    '</div>' + listen('Listen on Quran.com', '', 'secondary reader-listen') + '</div>' + audioStatus() +
+    '<div class="reader-layout' + (readerGuided ? '' : ' reader-only') + '">' +
+    '<section class="panel passage passage-size-' + readerSize + '" aria-label="Surat Al-Ikhlas verses">' +
+    '<p class="basmala">' + arabic(basmala) + '</p><ol>' +
+    passage + '</ol><p class="small source-note">Uthmani text from the <a href="https://tanzil.net/">Tanzil Project</a>. ' +
+    'Recitation links open on Quran.com in a new tab.</p></section>' +
+    (readerGuided ? '<aside class="panel reading-guide"><span class="guide-step">Verse ' + (step + 1) + ' of ' + lesson.cards.length +
+      '</span><h2 id="card-heading" tabindex="-1">' + card.heading + '</h2><p>' + card.body + '</p>' +
+      '<div class="actions">' + (step ? button('Previous card', 'previous', '', 'secondary') : '') +
+      button(last ? 'Take the quiz' : 'Next card', last ? 'start-quiz' : 'next', '', 'primary') + '</div></aside>' : '') +
+    '</div>';
 }
 
 function choices(question) {
@@ -216,7 +283,7 @@ function render(focus) {
   const views = { learn: learning, alphabet, articulation, progress: results };
   content.innerHTML = lesson ? quiz ? quizView(lesson) : lessonView(lesson) : views[section](progress);
   for (const item of document.querySelectorAll('nav a')) {
-    if (item.hash === '#' + (lesson ? 'learn' : section)) item.setAttribute('aria-current', 'page');
+    if (item.hash === '#' + (lesson?.id === 'reading' ? 'lesson/reading' : lesson ? 'learn' : section)) item.setAttribute('aria-current', 'page');
     else item.removeAttribute('aria-current');
   }
   const canvas = content.querySelector('canvas');
@@ -268,6 +335,20 @@ content.addEventListener('click', event => {
       }
       playPreview('letter-' + value);
       break;
+    case 'letter-step': {
+      letterId = value;
+      const direction = target.textContent === 'Previous' ? -1 : 1;
+      const nextLetter = letters[letters.findIndex(letter => letter.id === value) + direction];
+      render(nextLetter ? '[data-action="letter-step"][data-value="' + nextLetter.id + '"]' : '.letter-feature');
+      playPreview('letter-' + value);
+      break;
+    }
+    case 'jump-chart': {
+      const heading = content.querySelector('#chart-title');
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: 'start' });
+      break;
+    }
     case 'open-letter':
       letterId = value;
       location.hash = 'alphabet';
@@ -285,6 +366,18 @@ content.addEventListener('click', event => {
       break;
     case 'audio':
       playPreview(value, lesson);
+      break;
+    case 'reader-mode':
+      readerGuided = value === 'guided';
+      render('[data-action="reader-mode"][data-value="' + value + '"]');
+      break;
+    case 'reader-size':
+      readerSize = Number(value);
+      render('[data-action="reader-size"][data-value="' + value + '"]');
+      break;
+    case 'select-verse':
+      step = Number(value);
+      render('[data-action="select-verse"][data-value="' + value + '"]');
       break;
     case 'previous':
     case 'next':
@@ -324,6 +417,14 @@ content.addEventListener('click', event => {
 document.querySelector('#skip').addEventListener('click', event => {
   event.preventDefault();
   content.focus();
+});
+document.querySelector('.main-nav a[href="#lesson/reading"]').addEventListener('click', () => {
+  if (route().lesson?.id === 'reading' && quiz) {
+    quiz = undefined;
+    render();
+    content.focus();
+    window.scrollTo(0, 0);
+  }
 });
 window.addEventListener('hashchange', navigate);
 window.addEventListener('storage', event => {

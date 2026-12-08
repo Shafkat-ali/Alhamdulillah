@@ -1,4 +1,5 @@
 import { letters } from './letters.js';
+import { alIkhlas } from './quran-text.js';
 
 const card = (arabic, heading, body, speech) => ({ arabic, heading, body, speech });
 const question = (prompt, arabic, correct, distractors, explanation, arabicOptions = false) => ({
@@ -155,10 +156,10 @@ export const lessons = [
     id: 'reading', title: 'Read Surat Al-Ikhlas', icon: 'قُلْ', unit: 2,
     description: 'Work through all four verses with visual reading prompts.',
     cards: [
-      card('قُلْ هُوَ ٱللَّهُ أَحَدٌ', 'Al-Ikhlas · Verse 1', 'Start on the right. Find the Sukoon on Lām in the first word. A teacher can help you practice stopping at the end of the verse.'),
-      card('ٱللَّهُ ٱلصَّمَدُ', 'Al-Ikhlas · Verse 2', 'Look for the Shaddah on Ṣād in the second word. Practice how the two words link with your teacher.'),
-      card('لَمْ يَلِدْ وَلَمْ يُولَدْ', 'Al-Ikhlas · Verse 3', 'Look for the long ū in the last word. Read through each word from right to left.'),
-      card('وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ', 'Al-Ikhlas · Verse 4', 'Find the Tanween on كُفُوًا. Ask your teacher to demonstrate how the words link and how to stop at the end.'),
+      card(alIkhlas[0], 'Al-Ikhlas · Verse 1', 'Start on the right. Find the Sukoon on Lām in the first word. A teacher can help you practice stopping at the end of the verse.'),
+      card(alIkhlas[1], 'Al-Ikhlas · Verse 2', 'Look for the Shaddah on Ṣād in the second word. Practice how the two words link with your teacher.'),
+      card(alIkhlas[2], 'Al-Ikhlas · Verse 3', 'Look for the long ū in the last word. Read through each word from right to left.'),
+      card(alIkhlas[3], 'Al-Ikhlas · Verse 4', 'Find the Tanween on كُفُوًا. Ask your teacher to demonstrate how the words link and how to stop at the end.'),
     ],
     questions: [
       question('Which word starts verse 1?', '', 'قُلْ', ['أَحَدٌ', 'هُوَ'], 'قُلْ is the rightmost word in verse 1.', true),

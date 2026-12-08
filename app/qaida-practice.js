@@ -1,4 +1,5 @@
 import { letters, regions } from './letters.js';
+import { quranSamples } from './quran-samples.js';
 import { extraPracticeVerses, surahs } from './quran-text.js';
 
 const byLetter = Object.fromEntries(letters.map(letter => [letter.id, letter.glyph]));
@@ -47,9 +48,12 @@ function lettersTogether(combinations) {
   return combinations.map(ids => {
     const audio = 'qaida-join-' + ids.join('-');
     wordRecordings[audio] = {
-      sequence: ids.map(id => 'name-' + id), reader: 'Ruaa GHAREEB', sequenceLabel: 'letter names',
+      file: 'joined/' + ids.join('-') + '.mp3',
+      sequence: ids.map(id => 'name-' + id),
+      reader: 'Ruaa GHAREEB',
+      sequenceLabel: 'letter names',
     };
-    return { parts: [ids.map(id => byLetter[id]).join('')], audio, label: 'Letter names' };
+    return { parts: [ids.map(id => byLetter[id]).join('')], audio, label: 'Letter names', letterIds: ids };
   });
 }
 
@@ -68,6 +72,7 @@ const triples = [
   ['jim', 'lam', 'sin'], ['sad', 'ba', 'ra'], ['ayn', 'lam', 'mim'], ['ha-deep', 'kaf', 'mim'],
   ['ba', 'alif', 'nun'], ['jim', 'ra', 'ba'], ['mim', 'waw', 'sin'], ['ta', 'dal', 'fa'],
 ];
+const middlePositions = letters.map(({ id }) => [id === 'ba' ? 'ta' : 'ba', id, id === 'lam' ? 'nun' : 'lam']);
 const openingTiles = examples('2:1:1 7:1:1 10:1:1 13:1:1 19:1:1 20:1:1 26:1:1 27:1:1 36:1:1 38:1:1 40:1:1 50:1:1 68:1:1');
 const hmAsq = [...wordRange(42, 1, 1), ...wordRange(42, 2, 1)];
 wordRecordings['qaida-opening-42'] = {
@@ -86,6 +91,12 @@ export const qaidaPractice = {
     group('Find the middle letter', 'الحروف في أول الكلمة ووسطها وآخرها',
       'Name all three letters. Find what changes in the middle position, and check whether the middle letter joins on both sides.',
       lettersTogether(triples)),
+    group('Every letter in the middle', 'جميع الحروف في الوسط',
+      'Name the three letters from right to left. Compare the middle shape when it connects on both sides or leaves a break.',
+      lettersTogether(middlePositions)),
+    group('Hear the complete words', 'استمع إلى الكلمات كاملة',
+      'Compare the letter-name drills سبق and موس with these exact Quran recordings of سَبَقَ and مُوسَىٰٓ.',
+      examples('8:68:5 79:15:4')),
   ],
   'quran-openings': [
     group('The separate letters', 'الحروف المقطعة',
@@ -180,5 +191,31 @@ export const qaidaPractice = {
       examples('1:6:2 83:9:1 87:3:3 98:1:4 18:38:1')),
   ],
 };
+
+// Retain all distinct short forms with explicit vowel or sukoon marks found
+// in the bundled chapters, excluding words already present in the drills.
+const existing = new Set([
+  ...Object.values(quranSamples).map(sample => sample.arabic),
+  ...Object.values(qaidaPractice).flatMap(groups =>
+    groups.flatMap(({ tiles }) => tiles.filter(tile => tile.reference && tile.parts.length === 1).map(tile => tile.parts[0]))),
+]);
+const extraWords = [[], []];
+const shortWord = /^(?:[أإؤئءب-غف-ي][ًٌٍَُِْ]){2,3}$/u;
+for (const { number, verses } of surahs) {
+  for (const [verseIndex, verse] of verses.entries()) {
+    const words = verse.split(/\s+/u).filter(word => /\p{Letter}/u.test(word));
+    for (const [index, word] of words.entries()) {
+      if (!shortWord.test(word) || existing.has(word)) continue;
+      existing.add(word);
+      extraWords[word.length / 2 - 2].push(number + ':' + (verseIndex + 1) + ':' + (index + 1));
+    }
+  }
+}
+qaidaPractice.words.push(
+  group('More two-letter Quran words', 'كلمات قرآنية من حرفين',
+    'Tap any tile to hear the word. Find its verse reference in Quran Reading to hear it in context.', examples(extraWords[0].join(' '))),
+  group('More three-letter Quran words', 'كلمات قرآنية من ثلاثة أحرف',
+    'Read the marked letters from right to left, then tap the tile and compare with the recording.', examples(extraWords[1].join(' '))),
+);
 
 export { wordRecordings as qaidaRecordings };

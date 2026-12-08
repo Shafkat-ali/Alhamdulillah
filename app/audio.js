@@ -69,7 +69,7 @@ export async function playAudio(id, report, onTime) {
     notify(t('A recording is not available for this example.'), true);
     return;
   }
-  const clips = recording.sequence?.map(key => recordings[key]) ?? [recording];
+  const clips = !recording.file && recording.sequence ? recording.sequence.map(key => recordings[key]) : [recording];
   const audio = player = new Audio();
   const fail = () => notify(t('This recording could not be played.'), true);
   const title = recording.sequenceLabel ?? (recording.letterPreview ? 'letter ' + recording.letterPreview : 'recording');

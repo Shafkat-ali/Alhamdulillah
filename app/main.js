@@ -209,7 +209,10 @@ function qaidaGrid({ title, arabic: heading, instruction, tiles }) {
       const glyphs = '<span class="qaida-glyphs">' + tile.parts.map(arabic).join(' ') + '</span>';
       const caption = [tile.label ? tx(tile.label) : '', tile.reference ? '<bdi dir="ltr">' + escape(tile.reference) + '</bdi>' : '']
         .filter(Boolean).join(' · ');
-      return button(glyphs + '<small dir="' + document.documentElement.dir + '">' + speaker + ' ' + caption + '</small>',
+      const names = tile.letterIds ? '<span class="qaida-letter-names" dir="rtl" aria-hidden="true">' +
+        tile.letterIds.map(id => '<bdi>' + tx(letters.find(letter => letter.id === id).name) + '</bdi>').join(' · ') +
+        '</span>' : '';
+      return button(glyphs + names + '<small dir="' + document.documentElement.dir + '">' + speaker + ' ' + caption + '</small>',
         'audio', id, tile.parts.length > 1 ? 'qaida-key qaida-phrase' : 'qaida-key');
     }).join('') + '</div></section>';
 }

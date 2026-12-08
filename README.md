@@ -7,10 +7,10 @@ Alhamdulillah is a self-paced introduction to Quranic Arabic reading for childre
 - Tap any of the 28 alphabet squares or the large letter to alternate between its full name and short sound, starting with the name. Switch the board between isolated, beginning, middle, and final shapes. The selected-letter panel shows reading marks, has separate name and sound buttons, and lets you mark the letter as practiced.
 - Use a five-region articulation map with keyboard-accessible hotspots and links to relevant letters.
 - Follow 13 lessons in three units. The first unit follows the early Qaida sequence: single letters, joined pairs, the letter names at the start of surahs, and the three short vowels. Then blend two-letter words before trying three letters.
-- Practice Tanween, Madd, Sukoon, and Shaddah in Reading Marks. Quran Reading covers selected Quranic words, Makharij, introductory Tajweed, and Al-Ikhlas.
-- Continue directly from one lesson or unit to the next. The learning path saves completion when you finish the last card.
+- Practice Tanween, Madd, Sukoon, and Shaddah in Reading Marks. Quran Reading covers selected Quranic words, Makharij, introductory Tajweed, and short surahs.
+- See every example in a lesson together in a right-to-left grid. Tap a tile with a play icon to hear its recording, and open its reading steps when needed. The learning path saves completion when you continue to the next lesson or finish the course.
 - Open **Test** to check a topic whenever you want. Tests give immediate feedback and save the best score separately. A passing test score is 75%.
-- Open Quran Reading to see all four verses of Al-Ikhlas. Tap a verse to hear it in place or play the whole surah. Switch between guided practice and reading only and adjust the Arabic text size.
+- Open Quran Reading to choose from Al-Fatihah and all 37 surahs of Juz Amma (78–114). Tap any of the 571 verses to hear it in place or play the whole surah. Adjust the Arabic text size and choose whether to see reading guidance.
 
 ## Run and test locally
 
@@ -42,7 +42,7 @@ In the GitHub repository, choose **Settings → Pages → Build and deployment �
 | `index.html`, `styles.css` | Page shell, layout, colors, and responsive styles |
 | `app/letters.js` | Letter inventory, articulation cues, and regions |
 | `app/curriculum.js` | Units, lesson cards, and quizzes |
-| `app/quran-text.js` | Verbatim Tanzil Uthmani text for Al-Ikhlas and its copyright notice |
+| `app/quran-text.js` | Verbatim Tanzil Uthmani verse text for Al-Fatihah and Juz Amma with its copyright notice |
 | `app/quran-samples.js` | Quran word text, verse references, and matched on-demand audio |
 | `app/main.js` | Navigation and learning interactions |
 | `app/progress.js` | Versioned local storage and completion rules |
@@ -62,7 +62,7 @@ Place licensed, teacher-reviewed MP3, Ogg, or WAV files under `audio/`. Add an e
 
 With a matching entry the app plays the recording and reports playback errors. Record the reader, permission or license, reviewer, Quran reference or drill, and recitation tradition with each contribution.
 
-The 28 letter-name clips and 28 letter-sound clips are recorded by Ruaa GHAREEB, supplied through AmalKit’s CC BY-SA 4.0 conversion of the Wikimedia Commons originals. Joined pairs without vowel marks play the letter names in right-to-left order. Short-vowel and other mark drills show the isolated form and offer a recorded Quran word that demonstrates the mark. The word clips play from Quran Foundation and need an internet connection. Al-Ikhlas plays the bundled CC0 Hafs listening sample by Aaqib Azeez. See [audio/README.md](audio/README.md) for source research, attribution, and review status.
+The 28 letter-name clips and 28 letter-sound clips are recorded by Ruaa GHAREEB, supplied through AmalKit’s CC BY-SA 4.0 conversion of the Wikimedia Commons originals. Joined pairs without vowel marks play the letter names in right-to-left order. Short-vowel and other mark drills show the isolated form and offer a recorded Quran word that demonstrates the mark. Al-Ikhlas uses the bundled CC0 Hafs listening sample by Aaqib Azeez. The other 37 surahs stream Mishari Rashid Alafasy’s Hafs recordings through Quran Foundation. Streamed verse, chapter, and word tracks need an internet connection. See [audio/README.md](audio/README.md) for source research, attribution, and review status.
 
 ## Listening resources
 
@@ -75,7 +75,7 @@ The 28 letter-name clips and 28 letter-sound clips are recorded by Ruaa GHAREEB,
 
 - Lesson content follows Hafs ‘an Asim provisionally. A qualified Quran teacher still needs to review the Arabic text, contextual and stopping cues, articulation, audio, and Tajweed before the materials are treated as authoritative.
 - The beginner sequence draws on Al-Qaida Al-Nourania. The practice pairs, word drills, and English directions are original teaching material. Page-by-page alignment with the user’s exact printing is pending. [Qamar Apps ebook](https://ebooks.qamarapps.com/ebooks/al-qaida-al-nooraniya/HTML/files/assets/basic-html/page-1.html) · [Arabic edition lesson order](https://quranhabit.com/en/blog/noorani-qaida/)
-- The Al-Ikhlas reader and the sample openings from Al-Baqarah and Ya-Sin use verbatim Tanzil Uthmani 1.1 text under CC BY 3.0. The Basmala is displayed separately in Al-Ikhlas. Al-Fatihah examples use words from 1:2 and 1:3. [Tanzil text license](https://tanzil.net/docs/Text_License) · [Al-Fatihah](https://quran.com/al-fatihah)
+- The Quran reader and the sample openings from Al-Baqarah and Ya-Sin use verbatim Tanzil Uthmani 1.1 verses under CC BY 3.0. The Basmala is verse 1 in Al-Fatihah and appears separately before the numbered verses of the other surahs. [Tanzil text license](https://tanzil.net/docs/Text_License)
 - The articulation map shows broad areas. Its stylized profile and written cues serve as orientation for guided practice. [Haydari Madrasah Tajweed reference](https://madrasahonline.org/wp-content/uploads/2021/06/Tajweed-Final-Nov-2020.pdf#page=75)
 - Quizzes measure recognition. Progress is shared by people using the same browser profile on the same site. It can be lost if site data is cleared, in private browsing, or when switching devices. The site keeps progress in memory if local storage is blocked.
 - The initial interface is English with right-to-left Arabic learning content. Accounts, cloud sync, Arabic/Uyghur/Chinese/Turkish localization, pronunciation assessment, parent and teacher dashboards, and native iOS and Android apps are future work.

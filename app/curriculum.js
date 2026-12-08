@@ -17,7 +17,7 @@ export const units = [
   },
   {
     title: 'Quran reading',
-    description: 'Practice articulation, introductory Tajweed, and a short surah.',
+    description: 'Practice articulation, introductory Tajweed, and short surahs.',
     transition: 'Look for the same signs you just practiced in two words from Al-Fatihah. Read each word on its own before moving on to a complete surah.',
   },
 ];
@@ -26,12 +26,7 @@ export const lessons = [
   {
     id: 'letters', title: 'Single letters', icon: 'أ', unit: 0,
     description: 'Meet all 28 letters and notice how their shapes and dots differ.',
-    cards: Array.from({ length: 7 }, (_, index) => ({
-      heading: index === 0 ? 'Start with the letter shapes' : 'Look closely at the shapes',
-      steps: ['Point to the first letter on the right.', 'Tap the square to hear the letter’s name.',
-        'Say the name aloud and notice its dots. Move one square to the left and repeat.'],
-      letters: letters.slice(index * 4, index * 4 + 4),
-    })),
+    cards: [{ letters }],
     questions: [1, 5, 10, 12, 17, 21, 27].map(index => {
       const letter = letters[index];
       return question('Which letter is this?', letter.glyph, letter.name,
@@ -95,7 +90,7 @@ export const lessons = [
         'Start on the right. Point to the mark above the first letter and read ba.',
         'Move left. Point to the mark below the middle letter and read bi.',
         'Find the curl on the last letter and read bu.',
-      ], undefined, ['vowel-fathah', 'vowel-kasrah', 'vowel-dammah']),
+      ]),
     ],
     questions: [
       question('Which mark is on this letter?', 'بَ', 'Fathah', ['Kasrah', 'Dammah'], 'Fathah is a short stroke above the letter.'),
@@ -224,8 +219,8 @@ export const lessons = [
     ],
   },
   {
-    id: 'reading', title: 'Read Surat Al-Ikhlas', icon: 'قُلْ', unit: 2,
-    description: 'Work through all four verses with visual reading prompts.',
+    id: 'reading', title: 'Quran reading', icon: 'قُلْ', unit: 2,
+    description: 'Read and listen to Al-Fatihah and the surahs of Juz Amma.',
     cards: [
       card(alIkhlas[0], 'Al-Ikhlas · Verse 1', 'Start on the right. Find the Sukoon on Lām in the first word. A teacher can help you practice stopping at the end of the verse.'),
       card(alIkhlas[1], 'Al-Ikhlas · Verse 2', 'Look for the Shaddah on Ṣād in the second word. Practice how the two words link with your teacher.'),

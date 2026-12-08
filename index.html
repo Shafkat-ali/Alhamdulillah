@@ -10,28 +10,34 @@
   <script type="module" src="./app/main.js"></script>
 </head>
 <body>
-  <a class="skip" href="#content" id="skip">Skip to content</a>
+  <a class="skip" href="#content" id="skip" data-i18n>Skip to content</a>
   <header class="masthead">
     <div class="bar">
       <a class="brand" href="#learn">
         <span class="brand-mark" aria-hidden="true">✦</span>
-        <span><strong>Alhamdulillah</strong><small>Quranic reading</small></span>
+        <span><strong data-i18n>Alhamdulillah</strong><small data-i18n>Quranic reading</small></span>
       </a>
       <nav class="main-nav" aria-label="Main navigation">
-        <a href="#learn">Learn</a>
-        <a href="#alphabet">Alphabet</a>
-        <a href="#articulation">Articulation</a>
-        <a href="#lesson/reading">Quran reading</a>
-        <a href="#test">Test</a>
+        <a href="#learn" data-i18n>Learn</a>
+        <a href="#alphabet" data-i18n>Alphabet</a>
+        <a href="#articulation" data-i18n>Articulation</a>
+        <a href="#lesson/reading" data-i18n>Quran reading</a>
+        <a href="#test" data-i18n>Test</a>
       </nav>
-      <span class="brand-ar" lang="ar" dir="rtl">الحمد لله</span>
+      <div class="header-tools">
+        <span class="brand-ar" lang="ar" dir="rtl">الحمد لله</span>
+        <select id="language-select" aria-label="Language">
+          <option value="en" lang="en">English</option>
+          <option value="ug" lang="ug-Arab" dir="rtl">ئۇيغۇرچە</option>
+        </select>
+      </div>
     </div>
   </header>
   <div class="layout">
     <main id="content" tabindex="-1"></main>
   </div>
   <footer class="site-footer">
-    <p>Provisional learning material in the Hafs ‘an Asim tradition. A qualified Quran teacher should review the material and guide recitation.</p>
+    <p data-i18n>Provisional learning material in the Hafs ‘an Asim tradition. A qualified Quran teacher should review the material and guide recitation.</p>
   </footer>
   <noscript>Please enable JavaScript to open lessons and save your progress.</noscript>
 </body>

@@ -1,6 +1,7 @@
 import { letters } from './letters.js';
 import { quranSamples } from './quran-samples.js';
 import { qaidaRecordings } from './qaida-practice.js';
+import { t } from './i18n.js';
 import { surahs } from './quran-text.js';
 
 export const reciter = 'Aaqib Azeez';
@@ -60,17 +61,17 @@ export function stopAudio() {
 export async function playAudio(id, report, onTime) {
   stopAudio();
   const currentRun = run;
-  const notify = message => {
-    if (currentRun === run) report(message);
+  const notify = (message, finished = false) => {
+    if (currentRun === run) report(message, finished);
   };
   const recording = recordings[id];
   if (!recording) {
-    notify('A recording is not available for this example.');
+    notify(t('A recording is not available for this example.'), true);
     return;
   }
   const clips = recording.sequence?.map(key => recordings[key]) ?? [recording];
   const audio = player = new Audio();
-  const fail = () => notify('This recording could not be played.');
+  const fail = () => notify(t('This recording could not be played.'), true);
   const title = recording.sequenceLabel ?? (recording.letterPreview ? 'letter ' + recording.letterPreview : 'recording');
   audio.onerror = fail;
   if (onTime) audio.ontimeupdate = event => {
@@ -80,11 +81,11 @@ export async function playAudio(id, report, onTime) {
   async function playPart(index) {
     if (currentRun !== run) return;
     const clip = clips[index];
-    audio.onended = index + 1 < clips.length ? () => playPart(index + 1) : () => notify('Recording finished.');
+    audio.onended = index + 1 < clips.length ? () => playPart(index + 1) : () => notify(t('Recording finished.'), true);
     audio.src = clip.url ?? new URL('../audio/' + clip.file, import.meta.url);
     try {
       await audio.play();
-      notify('Playing ' + title + ' · ' + recording.reader);
+      notify(t('Playing {kind} · {reader}', { kind: t(title), reader: t(recording.reader) }));
     } catch {
       fail();
     }

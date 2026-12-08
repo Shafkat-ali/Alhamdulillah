@@ -4,10 +4,11 @@ Alhamdulillah is a self-paced introduction to Quranic Arabic reading for childre
 
 ## What learners can do
 
-- Tap any of the 28 letters to hear its recorded sound, see contextual joining forms, read articulation cues, and mark individual letters practiced.
+- Tap any of the 28 letters to hear its recorded sound. The selected-letter panel shows contextual forms and vowel marks, plays the recorded name, and lets you mark the letter as practiced.
 - Use a five-region articulation map with keyboard-accessible hotspots and links to relevant letters.
 - Work through 12 lessons in three units. Foundations cover letters, short vowels, joining, and simple words. Reading Marks covers Madd, Tanween, Sukoon, and Shaddah. Quran Reading covers selected Quranic words, Makharij, introductory Tajweed, and the four verses of Al-Ikhlas.
 - Get feedback after each quiz answer and retry as often as needed. A score of 75% completes a lesson. The Progress page shows best scores and three achievements.
+- Open Quran Reading to see all four verses of Al-Ikhlas. Switch between guided practice and reading only, change text size, or listen on Quran.com.
 
 ## Run and test locally
 
@@ -39,6 +40,7 @@ In the GitHub repository, choose **Settings → Pages → Build and deployment �
 | `index.html`, `styles.css` | Page shell, layout, colors, and responsive styles |
 | `app/letters.js` | Letter inventory, articulation cues, and regions |
 | `app/curriculum.js` | Units, lesson cards, and quizzes |
+| `app/quran-text.js` | Verbatim Tanzil Uthmani text for Al-Ikhlas and its copyright notice |
 | `app/main.js` | Navigation and learning interactions |
 | `app/progress.js` | Versioned local storage and completion rules |
 | `app/audio.js`, `audio/` | Recording manifest, files, and optional preview playback |
@@ -57,7 +59,7 @@ Place licensed, teacher-reviewed MP3, Ogg, or WAV files under `audio/`. Add an e
 
 With a matching entry the app plays the recording and reports playback errors. Record the reader, permission or license, reviewer, Quran reference or drill, and recitation tradition with each contribution.
 
-The 28 letter-sound clips are recorded by Ruaa GHAREEB, supplied through AmalKit’s CC BY-SA 4.0 conversion of the Wikimedia Commons originals. Attribution and the review scope are in [audio/README.md](audio/README.md). Tap the letter on the alphabet grid, the large selected letter, or a letter on the alphabet lesson card. Optional browser-generated previews for drills such as the short vowels are labeled **synthetic audio (unverified)** and depend on Arabic voice availability. Use a qualified teacher for Quranic pronunciation. Quran verse cards require a reviewed human recording for playback.
+The 28 letter-name clips and 28 letter-sound clips are recorded by Ruaa GHAREEB, supplied through AmalKit’s CC BY-SA 4.0 conversion of the Wikimedia Commons originals. Attribution and the review scope are in [audio/README.md](audio/README.md). Tap the letter on the alphabet grid, the large selected letter, or a letter on the alphabet lesson card. Optional browser-generated previews for drills such as the short vowels are labeled **synthetic audio (unverified)** and depend on Arabic voice availability. Use a qualified teacher for Quranic pronunciation. The Al-Ikhlas reader links to Quran.com for recitation.
 
 ## Listening resources
 
@@ -68,7 +70,7 @@ The 28 letter-sound clips are recorded by Ruaa GHAREEB, supplied through AmalKit
 ## Content and limitations
 
 - Lesson content follows Hafs ‘an Asim provisionally. A qualified Quran teacher still needs to review the Arabic text, contextual and stopping cues, articulation, audio, and Tajweed before the materials are treated as authoritative.
-- A textbook-aligned curriculum and a wider Quran reading sequence are pending the supplied textbook. The Al-Ikhlas exercise displays verses 112:1–4. Al-Fatihah examples use words from verses 1:2 and 1:3. The app uses beginner drill notation alongside Quranic marks, whose appearance can vary with fonts. [Al-Fatihah](https://quran.com/al-fatihah) · [Al-Ikhlas](https://quran.com/al-ikhlas)
+- A textbook-aligned curriculum and a wider Quran reading sequence are pending the supplied textbook. The Al-Ikhlas reader displays verses 112:1–4 verbatim from Tanzil Uthmani 1.1 under CC BY 3.0. The Basmala is displayed separately. Al-Fatihah examples use words from verses 1:2 and 1:3. The app uses beginner drill notation alongside Quranic marks. [Tanzil text license](https://tanzil.net/docs/Text_License) · [Al-Fatihah](https://quran.com/al-fatihah)
 - The articulation map shows broad areas. Its stylized profile and written cues serve as orientation for guided practice. [Haydari Madrasah Tajweed reference](https://madrasahonline.org/wp-content/uploads/2021/06/Tajweed-Final-Nov-2020.pdf#page=75)
 - Quizzes measure recognition. Progress is shared by people using the same browser profile on the same site. It can be lost if site data is cleared, in private browsing, or when switching devices. The site keeps progress in memory if local storage is blocked.
 - The initial interface is English with right-to-left Arabic learning content. Accounts, cloud sync, Arabic/Uyghur/Chinese/Turkish localization, pronunciation assessment, parent and teacher dashboards, and native iOS and Android apps are future work.

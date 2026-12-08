@@ -3,9 +3,9 @@ import { letters } from './letters.js';
 // These licensed human previews demonstrate individual letter sounds.
 // See audio/README.md for the source, review scope, and license.
 export const recordings = {
-  ...Object.fromEntries(letters.map(({ id }) => [
-    'letter-' + id,
-    { file: 'letters/' + id + '.mp3', reader: 'Ruaa GHAREEB', letterPreview: true },
+  ...Object.fromEntries(letters.flatMap(({ id }) => [
+    ['letter-' + id, { file: 'letters/' + id + '.mp3', reader: 'Ruaa GHAREEB', letterPreview: 'sound' }],
+    ['name-' + id, { file: 'names/' + id + '.mp3', reader: 'Ruaa GHAREEB', letterPreview: 'name' }],
   ])),
   // 'letter-ba': { file: 'letters/ba.mp3', reader: 'Reader name' },
 };
@@ -26,7 +26,7 @@ export function stopAudio() {
 }
 
 export function audioLabel(id, preview) {
-  if (recordings[id]?.letterPreview) return 'Play letter sound';
+  if (recordings[id]?.letterPreview) return 'Play letter ' + recordings[id].letterPreview;
   if (recordings[id]) return 'Play recording';
   return preview ? 'Play synthetic preview' : '';
 }
@@ -44,7 +44,7 @@ export async function playAudio(id, preview, report) {
     player.onerror = () => notify('This recording could not be played.');
     try {
       await player.play();
-      notify((recording.letterPreview ? 'Playing letter sound · ' : 'Recorded voice · ') + recording.reader);
+      notify((recording.letterPreview ? 'Playing letter ' + recording.letterPreview + ' · ' : 'Recorded voice · ') + recording.reader);
     } catch {
       notify('This recording could not be played.');
     }

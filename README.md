@@ -4,6 +4,7 @@ Alhamdulillah is a self-paced introduction to Quranic Arabic reading for childre
 
 ## What learners can do
 
+- Choose English or ئۇيغۇرچە (Uyghur) from the header. The browser remembers the choice across pages and reloads. Menus, lesson instructions, quizzes, and listening controls change language. Quranic Arabic and its recorded pronunciation remain in Arabic.
 - Tap any of the 28 alphabet squares or the large letter to alternate between its full name and short sound, starting with the name. Switch the board between isolated, beginning, middle, and final shapes. The selected-letter panel shows reading marks, has separate name and sound buttons, and lets you mark the letter as practiced.
 - Use a five-region articulation map with keyboard-accessible hotspots and links to relevant letters.
 - Follow 18 lessons in three units. The first unit has single letters, 52 joined-letter drills, the 14 opening-letter patterns, and the three short vowels. Then blend two-letter words before trying three letters.
@@ -45,6 +46,7 @@ In the GitHub repository, choose **Settings → Pages → Build and deployment �
 | `app/quran-text.js` | Verbatim Tanzil Uthmani verse text for Al-Fatihah and Juz Amma with its copyright notice |
 | `app/quran-samples.js` | Quran word text, verse references, and matched on-demand audio |
 | `app/qaida-practice.js` | Bilingual drill groups, joined-letter combinations, and audio for Quran excerpts |
+| `app/i18n.js`, `app/uyghur-lessons.js` | Browser language preference and Uyghur translations for the interface and course content |
 | `app/main.js` | Navigation and learning interactions |
 | `app/progress.js` | Versioned local storage and completion rules |
 | `app/audio.js`, `audio/` | Recording manifest, files, and optional preview playback |
@@ -79,4 +81,4 @@ The 28 letter-name clips and 28 letter-sound clips are recorded by Ruaa GHAREEB,
 - The Quran reader and the sample openings from Al-Baqarah and Ya-Sin use verbatim Tanzil Uthmani 1.1 verses under CC BY 3.0. The Basmala is verse 1 in Al-Fatihah and appears separately before the numbered verses of the other surahs. [Tanzil text license](https://tanzil.net/docs/Text_License)
 - The articulation map shows broad areas. Its stylized profile and written cues serve as orientation for guided practice. [Haydari Madrasah Tajweed reference](https://madrasahonline.org/wp-content/uploads/2021/06/Tajweed-Final-Nov-2020.pdf#page=75)
 - Quizzes measure recognition. Progress is shared by people using the same browser profile on the same site. It can be lost if site data is cleared, in private browsing, or when switching devices. The site keeps progress in memory if local storage is blocked.
-- The initial interface is English with right-to-left Arabic learning content. Accounts, cloud sync, Arabic/Uyghur/Chinese/Turkish localization, pronunciation assessment, parent and teacher dashboards, and native iOS and Android apps are future work.
+- The English and Uyghur interfaces share the same right-to-left Arabic learning content. The Uyghur copy still needs a native-speaker editorial pass, especially on teaching terminology. Accounts, cloud sync, more interface languages, pronunciation assessment, parent and teacher dashboards, and native iOS and Android apps are future work.

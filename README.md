@@ -4,11 +4,11 @@ Alhamdulillah is a self-paced introduction to Quranic Arabic reading for childre
 
 ## What learners can do
 
-- Tap any of the 28 letters to hear its recorded sound. The selected-letter panel shows contextual forms and vowel marks, plays the recorded name, and lets you mark the letter as practiced.
+- Tap any of the 28 squares in the alphabet board to highlight it and hear the letter. Switch the board between isolated, beginning, middle, and final shapes. The selected-letter panel shows reading marks, plays the recorded name, and lets you mark the letter as practiced.
 - Use a five-region articulation map with keyboard-accessible hotspots and links to relevant letters.
 - Work through 12 lessons in three units. Foundations cover letters, short vowels, joining, and simple words. Reading Marks covers Madd, Tanween, Sukoon, and Shaddah. Quran Reading covers selected Quranic words, Makharij, introductory Tajweed, and the four verses of Al-Ikhlas.
 - Get feedback after each quiz answer and retry as often as needed. A score of 75% completes a lesson. The Progress page shows best scores and three achievements.
-- Open Quran Reading to see all four verses of Al-Ikhlas. Switch between guided practice and reading only, change text size, or listen on Quran.com.
+- Open Quran Reading to see all four verses of Al-Ikhlas. Tap a verse to hear it in place or play the whole surah. Switch between guided practice and reading only and adjust the Arabic text size.
 
 ## Run and test locally
 
@@ -59,12 +59,13 @@ Place licensed, teacher-reviewed MP3, Ogg, or WAV files under `audio/`. Add an e
 
 With a matching entry the app plays the recording and reports playback errors. Record the reader, permission or license, reviewer, Quran reference or drill, and recitation tradition with each contribution.
 
-The 28 letter-name clips and 28 letter-sound clips are recorded by Ruaa GHAREEB, supplied through AmalKit’s CC BY-SA 4.0 conversion of the Wikimedia Commons originals. Attribution and the review scope are in [audio/README.md](audio/README.md). Tap the letter on the alphabet grid, the large selected letter, or a letter on the alphabet lesson card. Optional browser-generated previews for drills such as the short vowels are labeled **synthetic audio (unverified)** and depend on Arabic voice availability. Use a qualified teacher for Quranic pronunciation. The Al-Ikhlas reader links to Quran.com for recitation.
+The 28 letter-name clips and 28 letter-sound clips are recorded by Ruaa GHAREEB, supplied through AmalKit’s CC BY-SA 4.0 conversion of the Wikimedia Commons originals. Joining-position squares play the sound of the displayed letter in every position. Optional browser-generated previews for drills such as the short vowels are labeled **synthetic audio (unverified)** and depend on Arabic voice availability. Al-Ikhlas plays the bundled CC0 Hafs listening sample by Aaqib Azeez. See [audio/README.md](audio/README.md) for attribution and review status.
 
 ## Listening resources
 
 - AmalKit shows all 28 letters and their joined forms, with separate controls for names and sounds. [Interactive Arabic alphabet](https://amalkit.com/arabic-alphabet)
 - Voices of Quran demonstrates letter names read by Mahmoud Khalil Al-Husary in surah openings. [Arabic letters in recitation](https://voicesofquran.org/learn/arabic-letters)
+- Qamar Apps publishes a Qaida reader and ebook under CC BY-SA 4.0. Alhamdulillah’s letter board implements the tap-to-hear format using its own grids and the AmalKit recordings. [Qamar Apps publications](https://www.qamarapps.com/) · [Qamar Apps license](https://www.qamarapps.com/license)
 - Quran.com displays the Arabic verses of Al-Ikhlas alongside recitation. [Surat Al-Ikhlas](https://quran.com/al-ikhlas)
 
 ## Content and limitations

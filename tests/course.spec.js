@@ -61,23 +61,36 @@ test('keeps studying when browser storage is unavailable', async ({ page }) => {
   await expect(page.getByRole('progressbar', { name: 'Letters practiced' })).toHaveAttribute('value', '1');
 });
 
-test('reads the complete Arabic passage with adjustable type and linked recitation', async ({ page }) => {
+test('reads the complete Arabic passage and plays recitation in place', async ({ page, context }) => {
   await page.goto('./');
   await page.getByRole('link', { name: 'Quran reading', exact: true }).click();
   const passage = page.getByRole('region', { name: 'Surat Al-Ikhlas verses' });
   await expect(passage.locator('.basmala')).toHaveText(basmala);
   await expect(passage.locator('.verse-text')).toHaveText(alIkhlas);
   await expect(passage.locator('.verse-text').first()).toHaveAttribute('dir', 'rtl');
-  await expect(page.getByRole('link', { name: 'Listen to verse 4' })).toHaveAttribute('href', 'https://quran.com/al-ikhlas/4');
   await page.getByRole('button', { name: 'Large text' }).click();
   await expect(page.getByRole('button', { name: 'Large text' })).toHaveAttribute('aria-pressed', 'true');
   await expect(passage).toHaveClass(/passage-size-2/);
-  await page.getByRole('button', { name: '112:4', exact: true }).click();
+  await Promise.all([
+    page.waitForResponse(response => response.url().endsWith('/audio/al-ikhlas/4.mp3') && response.ok()),
+    passage.getByText(alIkhlas[3], { exact: true }).click(),
+  ]);
+  await expect(passage.locator('[data-verse="3"]')).toHaveAttribute('data-listening', '');
+  await expect(page.locator('.audio-status')).toContainText('Aaqib Azeez');
+  await expect(page).toHaveURL(/#lesson\/reading$/);
+  expect(context.pages()).toHaveLength(1);
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await expect(page.locator('.audio-status')).toHaveText('Playback stopped.');
+  await expect(passage.locator('[data-listening]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Take the quiz' })).toBeVisible();
   await page.getByRole('button', { name: 'Read only' }).click();
   await expect(page.getByRole('button', { name: 'Take the quiz' })).toHaveCount(0);
   await expect(passage.locator('.verse-text')).toHaveCount(4);
-  await expect(page.getByRole('link', { name: 'Listen on Quran.com' })).toBeVisible();
+  await Promise.all([
+    page.waitForResponse(response => response.url().endsWith('/audio/al-ikhlas/full.mp3') && response.ok()),
+    page.getByRole('button', { name: 'Play Al-Ikhlas' }).click(),
+  ]);
+  await expect(page.locator('.audio-status')).toContainText('Aaqib Azeez');
   await page.getByRole('button', { name: 'Guided practice' }).click();
   await expect(page.getByRole('button', { name: 'Take the quiz' })).toBeVisible();
   expect(await page.locator('body').evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(await page.locator('body').evaluate(body => innerWidth));

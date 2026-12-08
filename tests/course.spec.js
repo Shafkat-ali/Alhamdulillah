@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { lessons } from '../app/curriculum.js';
 import { alIkhlas, basmala } from '../app/quran-text.js';
+import { storageKey } from '../app/progress.js';
 
-test('opens all lesson cards and completes the course with persisted achievements', async ({ page }) => {
+test('opens all lesson cards and retains completion on the learning path', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('./');
@@ -20,12 +21,11 @@ test('opens all lesson cards and completes the course with persisted achievement
       await page.getByRole('button', { name: index === lesson.questions.length - 1 ? 'See results' : 'Next question' }).click();
     }
     await expect(page.getByRole('heading', { name: 'Lesson complete' })).toBeVisible();
-    await page.getByRole('link', { name: lesson === lessons.at(-1) ? 'View progress' : 'Next lesson' }).click();
+    await page.getByRole('link', { name: lesson === lessons.at(-1) ? 'Return to learning path' : 'Next lesson' }).click();
   }
   await page.reload();
-  await expect(page.getByRole('progressbar', { name: 'Lessons completed' })).toHaveAttribute('value', '12');
-  await expect(page.getByText('100%', { exact: true })).toHaveCount(12);
-  await expect(page.getByText('Earned', { exact: true })).toHaveCount(2);
+  await expect(page.getByRole('progressbar', { name: 'Course progress' })).toHaveAttribute('value', String(lessons.length));
+  await expect(page.getByText('Completed', { exact: true })).toHaveCount(lessons.length);
   expect(errors).toEqual([]);
   expect(await page.locator('body').evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(await page.locator('body').evaluate(body => innerWidth));
 });
@@ -46,8 +46,8 @@ test('shows incorrect feedback, scores a retry, and preserves the best score', a
   await page.getByRole('button', { name: 'Retry quiz' }).click();
   await finish('Mīm', 'Add a short a');
   await expect(page.getByRole('heading', { name: 'Keep practicing' })).toBeVisible();
-  await page.getByRole('link', { name: 'View progress' }).click();
-  await expect(page.getByRole('listitem').filter({ hasText: 'Sukoon' })).toContainText('100%');
+  await page.getByRole('link', { name: 'Return to learning path' }).click();
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).scores.sukoon, storageKey)).toBe(100);
 });
 
 test('keeps studying when browser storage is unavailable', async ({ page }) => {
@@ -57,8 +57,28 @@ test('keeps studying when browser storage is unavailable', async ({ page }) => {
   await page.goto('./#alphabet');
   await page.getByRole('button', { name: 'Mark as practiced' }).click();
   await expect(page.getByText('This browser could not save changes.', { exact: false })).toBeVisible();
-  await page.getByRole('link', { name: 'Progress' }).click();
-  await expect(page.getByRole('progressbar', { name: 'Letters practiced' })).toHaveAttribute('value', '1');
+  await expect(page.getByText('1 of 28 practiced')).toBeVisible();
+});
+
+test('starts with the Qaida sequence and guides two-letter practice in steps', async ({ page }) => {
+  await page.goto('./#progress');
+  await expect(page.getByRole('heading', { name: 'Learning path' })).toBeVisible();
+  await expect(page.getByRole('navigation').getByRole('link', { name: 'Progress' })).toHaveCount(0);
+  const openings = await page.locator('.unit').first().locator('.lesson-info strong').allTextContents();
+  expect(openings).toEqual([
+    '1. Single letters',
+    '2. Join two letters',
+    '3. Letter names at the start of surahs',
+    '4. Fathah, Kasrah, and Dammah',
+    '5. Read two-letter words',
+  ]);
+  await page.getByRole('link', { name: /Join two letters/ }).click();
+  await page.getByRole('button', { name: 'Next card' }).click();
+  await expect(page.getByText('بت', { exact: true })).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('.practice-steps li')).toHaveCount(3);
+  await page.goto('./#lesson/words');
+  await expect(page.getByRole('heading', { name: 'Blend la and ka' })).toBeVisible();
+  await expect(page.locator('.practice-steps li').last()).toContainText('read laka');
 });
 
 test('reads the complete Arabic passage and plays recitation in place', async ({ page, context }) => {

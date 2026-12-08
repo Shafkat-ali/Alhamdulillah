@@ -42,3 +42,6 @@ const [firstLine, ...remainingVerses] = [
 const verseStart = firstLine.indexOf('قُلْ');
 export const basmala = firstLine.slice(0, verseStart - 1);
 export const alIkhlas = [firstLine.slice(verseStart), ...remainingVerses];
+
+// Verse text from Tanzil after the separately printed Basmala.
+export const quranOpenings = { alBaqarah: 'الٓمٓ', yaSin: 'يسٓ' };

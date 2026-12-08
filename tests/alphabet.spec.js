@@ -56,8 +56,8 @@ test('a configured verse recording loads and plays under the GitHub Pages subpat
   wave.writeUInt32LE(samples * 2, 40);
   await page.route('**/app/audio.js', async route => {
     const response = await route.fetch();
-    const body = (await response.text()).replace('export const recordings = {',
-      'export const recordings = { "reading-1": { file: "test.wav", reader: "Test reader" },');
+    const body = (await response.text()) +
+      '\nrecordings["reading-1"] = { file: "test.wav", reader: "Test reader" };';
     await route.fulfill({ response, body });
   });
   await page.route('**/Alhamdulillah/audio/test.wav', route => route.fulfill({ body: wave, contentType: 'audio/wav' }));
@@ -112,5 +112,19 @@ test('compares shapes and reading marks while playing the separate letter name',
     page.waitForResponse(response => response.url().endsWith('/audio/names/ba.mp3') && response.ok()),
     details.getByRole('button', { name: 'Hear name' }).click(),
   ]);
-  await expect(details.locator('.audio-status')).toHaveText('Recording finished.');
+  await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
+});
+
+test('changes joining positions and highlights the square that plays', async ({ page }) => {
+  await page.goto('./#alphabet');
+  const grid = page.getByRole('region', { name: '28 Arabic letters' });
+  await page.getByRole('button', { name: 'Middle', exact: true }).click();
+  const ba = grid.getByRole('button', { name: 'Play Bāʾ', exact: true });
+  await expect(ba.getByText('ـبـ', { exact: true })).toBeVisible();
+  await Promise.all([
+    page.waitForResponse(response => response.url().endsWith('/audio/letters/ba.mp3') && response.ok()),
+    ba.getByText('ـبـ', { exact: true }).click(),
+  ]);
+  await expect(ba).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
 });

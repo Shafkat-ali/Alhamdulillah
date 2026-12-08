@@ -97,25 +97,28 @@ progress::-moz-progress-bar { background: var(--green); border-radius: 5rem; }
 .page-heading { margin: 0 0 1.4rem; }
 .page-heading > p { max-width: 59ch; }
 .panel { padding: clamp(1rem, 3vw, 1.8rem); background: #fff; border: 1px solid var(--line); border-radius: 1.05rem; box-shadow: 0 .2rem 0 #dfebde73; }
-.alphabet-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 1.2rem; }
-.jump-chart { display: none; }
-.letter-chart { background: #eff3e9; }
+.alphabet-workspace { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 1.2rem; }
+.letter-chart { background: #fffdf3; }
 .chart-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .25rem .75rem; }
 .chart-heading > span { color: var(--green); font-size: .85rem; font-weight: 650; }
-.letter-chart > p { margin: .3rem 0 .75rem; }
-.letter-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .4rem; margin-bottom: 1rem; }
-.letter-key { position: relative; display: grid; gap: .1rem; justify-items: center; align-content: center; min-height: 5.45rem; padding: .32rem .2rem; border: 1px solid var(--line); border-radius: .75rem; background: white; color: var(--deep); font-size: .78rem; font-weight: 650; }
-.letter-key .arabic { font-size: 2.35rem; line-height: 1.4; }
-.letter-key:hover { background: var(--mist); border-color: var(--green); }
-.letter-key[aria-pressed="true"] { color: white; background: var(--green); border-color: var(--green); }
+.form-picker { display: flex; flex-wrap: wrap; gap: .32rem; margin: .85rem 0 .7rem; }
+.letter-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; border: 1px solid #c7c6a8; border-radius: .45rem; background: #c7c6a8; }
+.letter-key { position: relative; display: grid; gap: .08rem; justify-items: center; align-content: center; min-height: clamp(4.4rem, 7vw, 6.4rem); padding: .28rem .1rem; border: 0; border-radius: 0; background: #fffbeb; color: var(--deep); font-weight: 650; }
+.letter-key small { color: #64562f; font-size: .72rem; line-height: 1.05; }
+.letter-key .arabic { font-size: clamp(2rem, 3.8vw, 3.5rem); line-height: 1.32; }
+.letter-key:hover { background: #f1f4e5; }
+.letter-key[aria-pressed="true"] { z-index: 1; color: #302919; background: #f2d68b; box-shadow: inset 0 0 0 2px #8e641c; }
+.letter-key:focus-visible { z-index: 2; outline-offset: -4px; }
+.practice-check { position: absolute; bottom: .12rem; right: .25rem; font: 700 .7rem/1 system-ui, sans-serif; color: var(--green); }
+.letter-chart .audio-status { min-height: 1.35rem; margin: .4rem 0 0; }
 .letter-focus { display: grid; grid-template-columns: minmax(5rem, .57fr) minmax(0, 1fr); gap: 1rem; align-items: center; }
 .letter-copy h2 { font: 500 clamp(1.65rem, 4vw, 2.6rem)/1.05 var(--serif); margin-bottom: .6rem; }
 .letter-listen, .letter-controls { display: flex; flex-wrap: wrap; gap: .45rem; }
 .letter-feature { position: relative; border: 1px solid #104034; background: var(--deep); color: #fff3d0; border-radius: .8rem; min-height: 8rem; display: grid; place-items: center; font-size: clamp(4rem, 9vw, 7rem); line-height: 1.12; }
 .letter-feature:hover, .playable-glyph:hover { border-color: var(--green); }
 .speaker { font: .75rem/1 system-ui, sans-serif; }
-.letter-key .speaker, .letter-feature .speaker, .playable-glyph .speaker { position: absolute; top: .48rem; right: .55rem; }
-.letter-detail .audio-status { min-height: 1.4rem; margin: .2rem 0; }
+.letter-feature .speaker, .playable-glyph .speaker { position: absolute; top: .48rem; right: .55rem; }
+.letter-detail > p:not(.status) { margin-top: .85rem; }
 .letter-detail h3 { font-size: .95rem; margin: .85rem 0 .32rem; }
 .letter-controls { justify-content: space-between; margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--line); }
 .map-copy p, .study > p { margin: .55rem 0 .9rem; }
@@ -159,7 +162,7 @@ progress::-moz-progress-bar { background: var(--green); border-radius: 5rem; }
 .reader-title-ar { font-size: clamp(2.25rem, 6vw, 4rem); color: #f3d991; }
 .reader-tools, .reader-switch, .reader-sizes { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; }
 .reader-tools { margin: .85rem 0; gap: .5rem; }
-.reader-listen { margin-inline-start: auto; }
+.reader-listen { display: flex; flex-wrap: wrap; gap: .4rem; margin-inline-start: auto; }
 .reader-toggle { min-width: 2.75rem; min-height: 2.75rem; padding: .35rem .65rem; border-radius: .5rem; border: 1px solid var(--line); font-size: .85rem; background: #fff; font-weight: 650; }
 .reader-toggle:hover { background: var(--mist); }
 .reader-toggle[aria-pressed="true"] { background: var(--deep); color: white; border-color: var(--deep); }
@@ -172,12 +175,14 @@ progress::-moz-progress-bar { background: var(--green); border-radius: 5rem; }
 .passage-size-2 { --verse-size: clamp(2.6rem, 5.5vw, 4.55rem); }
 .passage ol { list-style: none; padding: 0; }
 .basmala { text-align: center; color: var(--green); font-size: clamp(1.75rem, 4vw, 2.6rem); border-bottom: 1px solid var(--line); padding: .8rem .65rem; }
-.verse { border-bottom: 1px solid var(--line); padding: .7rem clamp(.75rem, 3vw, 1.65rem); }
+.verse { border-bottom: 1px solid var(--line); }
 .verse-current { background: #f1f6ee; box-shadow: inset .25rem 0 0 #58856d; }
-.verse-top { display: flex; gap: .75rem; justify-content: space-between; align-items: center; }
-.verse-number, .verse-listen { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; color: var(--green); font-size: .85rem; font-weight: 650; }
-.verse-number { background: #e7efe4; border: 1px solid #d6e4d3; border-radius: .5rem; padding: .25rem .55rem; }
-.verse-text { color: var(--ink); font: 400 var(--verse-size)/1.7 "Amiri", "Noto Naskh Arabic", serif; padding-block: .15rem .4rem; }
+.verse[data-listening] { background: #fcf2ce; box-shadow: inset .25rem 0 0 #9b7021; }
+.verse-play { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .45rem .85rem; width: 100%; padding: .75rem clamp(.75rem, 3vw, 1.65rem); border: 0; background: transparent; text-align: start; }
+.verse-play:hover { background: #beaa5e13; }
+.verse-play:focus-visible { outline-offset: -4px; }
+.verse-number { display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem; color: var(--green); font-size: .85rem; font-weight: 650; background: #e7efe4; border: 1px solid #d6e4d3; border-radius: .35rem; padding: .25rem .45rem; }
+.verse-text { color: var(--ink); font: 400 var(--verse-size)/1.7 "Amiri", "Noto Naskh Arabic", serif; text-align: right; }
 .reading-guide { position: sticky; top: .75rem; }
 .guide-step { font-size: .85rem; color: var(--green); font-weight: 700; }
 .reading-guide h2 { margin: .35rem 0 .65rem; }
@@ -216,8 +221,7 @@ progress::-moz-progress-bar { background: var(--green); border-radius: 5rem; }
   .letter-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .reading-guide { position: static; }
   .reading-guide > p { display: none; }
-  .inline-cue { display: block; border-top: 1px solid #d6e4d3; margin-bottom: .25rem; padding-top: .55rem; font-size: .9rem; }
-  .jump-chart { display: inline-flex; margin-bottom: .85rem; }
+  .inline-cue { display: block; border-top: 1px solid #d6e4d3; margin: 0 .75rem; padding: .55rem 0; font-size: .9rem; }
 }
 @media (max-width: 36rem) {
   .hero { display: block; min-height: auto; }
@@ -226,13 +230,15 @@ progress::-moz-progress-bar { background: var(--green); border-radius: 5rem; }
   .hero p { max-width: 26ch; }
   .course-head { display: block; }
   .course-meter { margin-top: .65rem; }
-  .letter-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .38rem; }
+  .letter-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .letter-key .arabic { font-size: 2.5rem; }
   .letter-feature { min-height: 6.25rem; }
   .map { grid-template-columns: 1fr; }
   .map .diagram { max-width: 25rem; margin: auto; }
   .lesson-link { flex-wrap: wrap; gap: .5rem; }
   .lesson-link .lesson-state { margin-left: 3.65rem; }
   .reader-listen { margin-inline-start: 0; }
+  .verse-play { grid-template-columns: 1fr; }
 }
 @media (max-width: 28rem) {
   .main-nav { justify-content: space-between; gap: 0; }

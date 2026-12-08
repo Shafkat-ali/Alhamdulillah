@@ -4,7 +4,7 @@ Alhamdulillah is a self-paced introduction to Quranic Arabic reading for childre
 
 ## What learners can do
 
-- Tap any of the 28 squares in the alphabet board to highlight it and hear the letter. Switch the board between isolated, beginning, middle, and final shapes. The selected-letter panel shows reading marks, plays the recorded name, and lets you mark the letter as practiced.
+- Tap any of the 28 alphabet squares or the large letter to alternate between its full name and short sound, starting with the name. Switch the board between isolated, beginning, middle, and final shapes. The selected-letter panel shows reading marks, has separate name and sound buttons, and lets you mark the letter as practiced.
 - Use a five-region articulation map with keyboard-accessible hotspots and links to relevant letters.
 - Follow 13 lessons in three units. The first unit follows the early Qaida sequence: single letters, joined pairs, the letter names at the start of surahs, and the three short vowels. Then blend two-letter words before trying three letters.
 - Practice Tanween, Madd, Sukoon, and Shaddah in Reading Marks. Quran Reading covers selected Quranic words, Makharij, introductory Tajweed, and Al-Ikhlas.

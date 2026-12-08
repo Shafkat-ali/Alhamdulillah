@@ -103,18 +103,27 @@ test('plays the two names of a joined pair from the bundled recording', async ({
   await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
 });
 
-test('taps a letter to play its human recording and replays the large glyph', async ({ page }) => {
+test('alternates each letter between name and sound across the square and large glyph', async ({ page }) => {
+  await page.route('**/audio/{names,letters}/*.mp3', route => route.continue());
   await page.goto('./#alphabet');
   const ba = page.getByRole('button', { name: 'Play Bāʾ', exact: true });
-  await Promise.all([
-    page.waitForResponse(response => response.url().endsWith('/Alhamdulillah/audio/letters/ba.mp3') && response.ok()),
-    ba.getByText('ب', { exact: true }).click(),
-  ]);
-  await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
-  await page.getByRole('button', { name: 'Play the sound for Bāʾ' }).click();
+  const play = async (control, file) => {
+    const [response] = await Promise.all([
+      page.waitForResponse(response => response.url().includes('/Alhamdulillah/audio/')),
+      control.click(),
+    ]);
+    expect(response.url()).toContain('/Alhamdulillah/audio/' + file + '.mp3');
+    expect(response.ok()).toBe(true);
+  };
+  await play(ba.getByText('ب', { exact: true }), 'names/ba');
+  await play(page.getByRole('button', { name: 'Play recording for Bāʾ' }), 'letters/ba');
+  await play(page.getByRole('button', { name: 'Hear sound' }), 'letters/ba');
+  await play(ba, 'names/ba');
+  await play(page.getByRole('button', { name: 'Play Tāʾ', exact: true }), 'names/ta');
+  await play(ba, 'letters/ba');
   await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
   await page.goto('./#lesson/letters');
-  await page.locator('.study-letters').getByText('ت', { exact: true }).click();
+  await play(page.locator('.study-letters').getByText('ت', { exact: true }), 'names/ta');
   await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
   await expect(page).toHaveURL(/#lesson\/letters$/);
 });
@@ -141,7 +150,7 @@ test('changes joining positions and highlights the square that plays', async ({ 
   const ba = grid.getByRole('button', { name: 'Play Bāʾ', exact: true });
   await expect(ba.getByText('ـبـ', { exact: true })).toBeVisible();
   await Promise.all([
-    page.waitForResponse(response => response.url().endsWith('/audio/letters/ba.mp3') && response.ok()),
+    page.waitForResponse(response => response.url().endsWith('/audio/names/ba.mp3') && response.ok()),
     ba.getByText('ـبـ', { exact: true }).click(),
   ]);
   await expect(ba).toHaveAttribute('aria-pressed', 'true');

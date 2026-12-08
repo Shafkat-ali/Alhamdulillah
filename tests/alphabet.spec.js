@@ -29,18 +29,41 @@ test('diagram hotspots update instructions and open the matching letter', async 
   await expect(page.getByText(/upper throat, nearest the mouth, with voice/)).toBeVisible();
 });
 
-test('plays the Quran word for a short vowel without synthesizing the isolated syllable', async ({ page }) => {
-  let requested = false;
-  await page.route('https://audio.qurancdn.com/wbw/002_154_010.mp3', async route => {
-    requested = true;
-    await route.fulfill({ path: 'audio/letters/ba.mp3', contentType: 'audio/mpeg' });
-  });
+test('shows the isolated short vowel as text and offers recorded words separately', async ({ page }) => {
   await page.goto('./#lesson/vowels');
   await expect(page.getByText('بَ', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'بَ', exact: true })).toHaveCount(0);
-  await page.getByRole('region', { name: 'Recorded Quran examples' }).getByText('بَلْ', { exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Recorded Quran examples' }).getByRole('button')).toHaveCount(1);
+});
+
+test('requests the recording for the displayed word past Quranic pause marks', async ({ page }) => {
+  // Use a local clip for playback. The requested URL identifies the Quran word.
+  await page.route('https://audio.qurancdn.com/wbw/*.mp3', route =>
+    route.fulfill({ path: 'audio/letters/ba.mp3', contentType: 'audio/mpeg' }));
+  const examples = [
+    ['vowels', 3, [
+      ['بَلْ', '002_154_009'], ['بِسْمِ', '001_001_001'], ['بُعْدًا', '011_044_015'],
+    ]],
+    ['words', 0, [['لَكَ', '002_030_022']]],
+    ['words', 2, [['كَتَبَ', '006_012_009']]],
+    ['tanween', 0, [['عَادًا', '011_060_010']]],
+    ['madd', 2, [['نُورُهُمْ', '066_008_029']]],
+  ];
+  for (const [lesson, card, clips] of examples) {
+    await page.goto('./#lesson/' + lesson);
+    for (let index = 0; index < card; index++) {
+      await page.getByRole('button', { name: 'Next card' }).click();
+    }
+    for (const [word, file] of clips) {
+      const play = page.locator('button').filter({ has: page.getByText(word, { exact: true }) });
+      const [request] = await Promise.all([
+        page.waitForRequest(request => request.url().startsWith('https://audio.qurancdn.com/wbw/')),
+        play.click(),
+      ]);
+      expect(request.url()).toBe('https://audio.qurancdn.com/wbw/' + file + '.mp3');
+    }
+  }
   await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
-  expect(requested).toBe(true);
 });
 
 test('a configured verse recording loads and plays under the GitHub Pages subpath', async ({ page }) => {

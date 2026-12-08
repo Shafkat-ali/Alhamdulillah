@@ -33,7 +33,7 @@ test('shows the isolated short vowel as text and offers recorded words separatel
   await page.goto('./#lesson/vowels');
   await expect(page.getByText('بَ', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'بَ', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'Recorded Quran examples' }).getByRole('button')).toHaveCount(1);
+  await expect(page.locator('.sample-grid button')).toHaveCount(3);
 });
 
 test('requests the recording for the displayed word past Quranic pause marks', async ({ page }) => {
@@ -41,19 +41,15 @@ test('requests the recording for the displayed word past Quranic pause marks', a
   await page.route('https://audio.qurancdn.com/wbw/*.mp3', route =>
     route.fulfill({ path: 'audio/letters/ba.mp3', contentType: 'audio/mpeg' }));
   const examples = [
-    ['vowels', 3, [
+    ['vowels', [
       ['بَلْ', '002_154_009'], ['بِسْمِ', '001_001_001'], ['بُعْدًا', '011_044_015'],
     ]],
-    ['words', 0, [['لَكَ', '002_030_022']]],
-    ['words', 2, [['كَتَبَ', '006_012_009']]],
-    ['tanween', 0, [['عَادًا', '011_060_010']]],
-    ['madd', 2, [['نُورُهُمْ', '066_008_029']]],
+    ['words', [['لَكَ', '002_030_022'], ['كَتَبَ', '006_012_009']]],
+    ['tanween', [['عَادًا', '011_060_010']]],
+    ['madd', [['نُورُهُمْ', '066_008_029']]],
   ];
-  for (const [lesson, card, clips] of examples) {
+  for (const [lesson, clips] of examples) {
     await page.goto('./#lesson/' + lesson);
-    for (let index = 0; index < card; index++) {
-      await page.getByRole('button', { name: 'Next card' }).click();
-    }
     for (const [word, file] of clips) {
       const play = page.locator('button').filter({ has: page.getByText(word, { exact: true }) });
       const [request] = await Promise.all([
@@ -95,11 +91,12 @@ test('a configured verse recording loads and plays under the GitHub Pages subpat
 
 test('plays the two names of a joined pair from the bundled recording', async ({ page }) => {
   await page.goto('./#lesson/joining');
-  await page.getByRole('button', { name: 'Next card' }).click();
+  const pair = page.getByRole('button', { name: 'بت Letter names', exact: true });
   await Promise.all([
     page.waitForResponse(response => response.url().endsWith('/audio/pairs/ba-ta.mp3') && response.ok()),
-    page.getByRole('button', { name: 'Hear the letter names' }).click(),
+    pair.click(),
   ]);
+  await expect(pair).toHaveAttribute('data-listening', '');
   await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
 });
 
@@ -123,7 +120,9 @@ test('alternates each letter between name and sound across the square and large 
   await play(ba, 'letters/ba');
   await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
   await page.goto('./#lesson/letters');
-  await play(page.locator('.study-letters').getByText('ت', { exact: true }), 'names/ta');
+  const grid = page.getByRole('group', { name: '28 Arabic letters' });
+  await expect(grid.getByRole('button')).toHaveCount(28);
+  await play(grid.getByText('ت', { exact: true }), 'letters/ta');
   await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
   await expect(page).toHaveURL(/#lesson\/letters$/);
 });

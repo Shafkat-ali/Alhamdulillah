@@ -1,9 +1,15 @@
 import { letters } from './letters.js';
 import { quranSamples } from './quran-samples.js';
+import { surahs } from './quran-text.js';
 
 export const reciter = 'Aaqib Azeez';
+export const streamingReciter = 'Mishari Rashid Alafasy';
 // Verse starts fall in the pauses before each ayah of the original CC0 file.
 export const verseStarts = [7.40, 11.68, 15.26, 19.77];
+
+export function readingRecordingId(number, verse = 'full') {
+  return (number === 112 ? 'reading-' : 'surah-' + number + '-') + verse;
+}
 
 // These licensed human previews demonstrate individual letter sounds.
 // See audio/README.md for the source, review scope, and license.
@@ -17,6 +23,17 @@ export const recordings = {
   'joining-3': { file: 'pairs/dal-ba.mp3', reader: 'Ruaa GHAREEB' },
   ...Object.fromEntries(verseStarts.map((_, index) => [
     'reading-' + (index + 1), { file: 'al-ikhlas/' + (index + 1) + '.mp3', reader: reciter },
+  ])),
+  ...Object.fromEntries(surahs.filter(surah => surah.number !== 112).flatMap(({ number, verses }) => [
+    [readingRecordingId(number), {
+      url: 'https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/' + number + '.mp3',
+      reader: streamingReciter,
+    }],
+    ...verses.map((_, index) => [readingRecordingId(number, index + 1), {
+      url: 'https://verses.quran.com/Alafasy/mp3/' + String(number).padStart(3, '0') +
+        String(index + 1).padStart(3, '0') + '.mp3',
+      reader: streamingReciter,
+    }]),
   ])),
   ...Object.fromEntries(Object.entries(quranSamples).map(([id, sample]) => [
     id, { url: sample.url, reader: 'Quran Foundation', reference: sample.reference },
@@ -36,13 +53,6 @@ export function stopAudio() {
     player.pause();
     player = undefined;
   }
-}
-
-export function audioLabel(id) {
-  if (recordings[id]?.letterPreview) return 'Play letter ' + recordings[id].letterPreview;
-  if (recordings[id]?.reference) return 'Listen to example';
-  if (recordings[id]) return 'Play recording';
-  return '';
 }
 
 export async function playAudio(id, report, onTime) {

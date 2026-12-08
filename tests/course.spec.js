@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { lessons } from '../app/curriculum.js';
-import { alIkhlas, basmala } from '../app/quran-text.js';
+import { alIkhlas, basmala, surahs } from '../app/quran-text.js';
 import { storageKey } from '../app/progress.js';
 
 test('continues through all three units without opening a test', async ({ page }) => {
@@ -10,8 +10,10 @@ test('continues through all three units without opening a test', async ({ page }
   await page.getByRole('link', { name: 'Start learning' }).click();
   for (const [index, lesson] of lessons.entries()) {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title);
-    for (let cardIndex = 1; cardIndex < lesson.cards.length; cardIndex++) {
-      await page.getByRole('button', { name: 'Next card' }).click();
+    await expect(page.getByRole('button', { name: 'Next card' })).toHaveCount(0);
+    if (lesson.id !== 'reading') {
+      await expect(page.getByRole('region', { name: 'Lesson grid' })).toBeVisible();
+      if (lesson.id !== 'letters') await expect(page.locator('.practice-tile')).toHaveCount(lesson.cards.length);
     }
     await expect(page.getByRole('button', { name: 'Take the quiz' })).toHaveCount(0);
     const next = lessons[index + 1];
@@ -60,7 +62,7 @@ test('keeps studying when browser storage is unavailable', async ({ page }) => {
   await expect(page.getByText('1 of 28 practiced')).toBeVisible();
 });
 
-test('starts with the Qaida sequence and guides two-letter practice in steps', async ({ page }) => {
+test('starts with the Qaida sequence and shows the whole two-letter practice grid', async ({ page }) => {
   await page.goto('./#progress');
   await expect(page.getByRole('heading', { name: 'Learning path' })).toBeVisible();
   await expect(page.getByRole('navigation').getByRole('link', { name: 'Progress' })).toHaveCount(0);
@@ -73,12 +75,46 @@ test('starts with the Qaida sequence and guides two-letter practice in steps', a
     '5. Read two-letter words',
   ]);
   await page.getByRole('link', { name: /Join two letters/ }).click();
-  await page.getByRole('button', { name: 'Next card' }).click();
   await expect(page.getByText('بت', { exact: true })).toHaveAttribute('dir', 'rtl');
-  await expect(page.locator('.practice-steps li')).toHaveCount(3);
+  await expect(page.getByText('دب', { exact: true })).toBeVisible();
   await page.goto('./#lesson/words');
   await expect(page.getByRole('heading', { name: 'Blend la and ka' })).toBeVisible();
-  await expect(page.locator('.practice-steps li').last()).toContainText('read laka');
+  const tile = page.locator('.practice-tile').filter({ hasText: 'Blend la and ka' });
+  await tile.getByText('How to read').click();
+  await expect(tile.locator('.practice-steps li').last()).toContainText('read laka');
+});
+
+test('chooses a short surah and plays both a verse and the whole surah in place', async ({ page, context }) => {
+  await page.route('https://verses.quran.com/Alafasy/mp3/114002.mp3', route =>
+    route.fulfill({ path: 'audio/al-ikhlas/2.mp3', contentType: 'audio/mpeg' }));
+  await page.route('https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/114.mp3', route =>
+    route.fulfill({ path: 'audio/al-ikhlas/full.mp3', contentType: 'audio/mpeg' }));
+  await page.goto('./#lesson/reading');
+  const selector = page.getByLabel('Choose a surah');
+  await expect(selector.locator('option')).toHaveCount(38);
+  await selector.selectOption('1');
+  await expect(page).toHaveURL(/#lesson\/reading\/1$/);
+  const fatihah = page.getByRole('region', { name: 'Surat Al-Fatihah verses' });
+  await expect(fatihah.locator('.verse-text')).toHaveText(surahs[0].verses);
+  await expect(fatihah.locator('.basmala')).toHaveCount(0);
+  await expect(fatihah.locator('.verse-text').first()).toHaveText(basmala);
+  await selector.selectOption('114');
+  await page.reload();
+  await expect(selector).toHaveValue('114');
+  const nas = page.getByRole('region', { name: 'Surat An-Nas verses' });
+  await expect(nas.locator('.verse-text')).toHaveText(surahs.at(-1).verses);
+  await Promise.all([
+    page.waitForResponse(response => response.url().endsWith('/114002.mp3') && response.ok()),
+    nas.getByRole('button', { name: 'Play verse 2' }).click(),
+  ]);
+  await expect(nas.locator('[data-verse="1"]')).toHaveAttribute('data-listening', '');
+  await Promise.all([
+    page.waitForResponse(response => response.url().endsWith('/114.mp3') && response.ok()),
+    page.getByRole('button', { name: 'Play An-Nas' }).click(),
+  ]);
+  await expect(page.locator('.audio-status')).toContainText('Mishari Rashid Alafasy');
+  await expect(nas.locator('[data-listening]')).toHaveCount(0);
+  expect(context.pages()).toHaveLength(1);
 });
 
 test('reads the complete Arabic passage and plays recitation in place', async ({ page, context }) => {

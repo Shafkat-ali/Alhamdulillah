@@ -32,7 +32,7 @@ const status = () => '<p class="status" role="status" aria-live="polite">' + esc
 function route() {
   const [, section = 'learn', id] = location.hash.match(/^#([^/]+)(?:\/([^/]+))?$/) ?? [];
   const lesson = section === 'lesson' ? lessons.find(item => item.id === id) : undefined;
-  return { section: lesson ? 'lesson' : ['learn', 'alphabet', 'articulation', 'progress'].includes(section) ? section : 'learn', lesson };
+  return { section: lesson ? 'lesson' : ['learn', 'alphabet', 'articulation'].includes(section) ? section : 'learn', lesson };
 }
 
 function header(title, description) {
@@ -51,7 +51,8 @@ function learning(progress) {
       const done = completed(progress, lesson.id);
       const state = done ? 'Completed' : lesson.id === next?.id ? 'Up next' : '';
       return '<li><a class="lesson-link" href="#lesson/' + lesson.id + '"><span class="lesson-icon">' + arabic(lesson.icon) +
-        '</span><span class="lesson-info"><strong>' + lesson.title + '</strong><span>' + lesson.description + '</span></span>' +
+        '</span><span class="lesson-info"><strong>' + (lessons.indexOf(lesson) + 1) + '. ' + lesson.title +
+        '</strong><span>' + lesson.description + '</span></span>' +
         (state ? '<span class="lesson-state">' + state + '</span>' : '') + '</a></li>';
     }).join('');
     return '<section class="unit"><div class="unit-heading"><span class="unit-index">Unit ' + (index + 1) +
@@ -146,49 +147,29 @@ function articulation() {
     '</div></div></section>';
 }
 
-function results(progress) {
-  const total = lessons.filter(lesson => completed(progress, lesson.id)).length;
-  const practiced = letters.filter(letter => progress.letters.includes(letter.id)).length;
-  const achievement = (title, description, earned) => '<li><span class="badge" aria-hidden="true">' +
-    (earned ? '✦' : '◇') + '</span><div><strong>' + title + '</strong><p>' + description +
-    '</p></div><span class="lesson-state">' + (earned ? 'Earned' : 'In progress') + '</span></li>';
-  return header('Your progress', 'Keep track of your best quiz scores and the letters you have practiced.') +
-    '<div class="stats"><div class="panel"><strong>' + total + ' / ' + lessons.length + '</strong><p>Lessons completed</p>' +
-    meter(total, lessons.length, 'Lessons completed') + '</div><div class="panel"><strong>' + practiced + ' / 28' +
-    '</strong><p>Letters practiced</p>' + meter(practiced, 28, 'Letters practiced') + '</div></div>' +
-    '<section class="panel summary"><h2>Achievements</h2><ul>' +
-    achievement('First steps', 'Complete your first lesson quiz.', total > 0) +
-    achievement('Alphabet explorer', 'Mark all 28 letters as practiced.', practiced === 28) +
-    achievement('Steady reader', 'Complete every lesson quiz.', total === lessons.length) +
-    '</ul></section><section class="panel summary"><h2>Best quiz scores</h2><ul>' +
-    lessons.map(lesson => '<li>' + link(lesson.title, 'lesson/' + lesson.id) + '<span class="lesson-state">' +
-      (Object.hasOwn(progress.scores, lesson.id) ? progress.scores[lesson.id] + '%' : 'No attempts') + '</span></li>').join('') +
-    '</ul></section>' + status();
-}
-
-function lessonAudio(lesson, card) {
-  return audioControl(lesson.id + '-' + (step + 1), card.speech);
-}
-
 function lessonView(lesson) {
   if (lesson.id === 'reading') return readerView(lesson);
   const card = lesson.cards[step];
   const last = step === lesson.cards.length - 1;
-  const audioId = lesson.id + '-' + (step + 1);
+  const audioId = card.audioKey ?? lesson.id + '-' + (step + 1);
   const glyphs = card.letters?.map(letter => button(arabic(letter.glyph) + '<span>' + letter.name + '</span>' + speaker,
-    'audio', 'letter-' + letter.id, 'secondary')).join('');
+    'audio', 'name-' + letter.id, 'secondary')).join('');
   const glyph = audioLabel(audioId, card.speech) ?
     button(arabic(card.arabic) + speaker, 'audio', audioId, 'study-glyph playable-glyph') :
     '<div class="study-glyph">' + arabic(card.arabic) + '</div>';
+  const instructions = card.steps ?
+    '<ol class="practice-steps">' + card.steps.map(instruction => '<li>' + escape(instruction) + '</li>').join('') + '</ol>' :
+    '<p>' + escape(card.body) + '</p>';
   return '<div class="lesson-nav">' + link('Learning path', 'learn', 'back-link') +
-    '<span>Unit ' + (lesson.unit + 1) + ' · ' + units[lesson.unit].title + '</span></div>' +
+    '<span>Lesson ' + (lessons.indexOf(lesson) + 1) + ' · ' + units[lesson.unit].title + '</span></div>' +
     '<div class="page-heading"><h1>' + lesson.title + '</h1><p>' + lesson.description + '</p></div>' +
-    '<section class="panel study"><div class="study-meta"><span>Card ' + (step + 1) + ' of ' + lesson.cards.length +
+    '<section class="panel study' + (card.steps ? ' guided-study' : '') + '"><div class="study-meta"><span>Card ' + (step + 1) + ' of ' + lesson.cards.length +
     '</span>' + meter(step + 1, lesson.cards.length, 'Lesson cards') + '</div>' +
     (glyphs ? '<div class="study-letters" dir="rtl">' + glyphs + '</div>' : glyph) +
-    '<h2 id="card-heading" tabindex="-1">' + card.heading + '</h2><p>' + card.body + '</p>' +
-    lessonAudio(lesson, card) + audioStatus() +
+    '<h2 id="card-heading" tabindex="-1">' + card.heading + '</h2>' + instructions +
+    audioControl(audioId, card.speech) + audioStatus() +
     (glyphs ? link('Open the full alphabet', 'alphabet', 'back-link') : '') +
+    (lesson.id === 'quran-openings' ? '<p class="small">Arabic text from the <a href="https://tanzil.net/">Tanzil Project</a>.</p>' : '') +
     (lesson.id === 'makharij' ? link('Open articulation map', 'articulation', 'back-link') : '') +
     '<div class="actions">' + (step ? button('Previous card', 'previous', '', 'secondary') : '') +
     button(last ? 'Take the quiz' : 'Next card', last ? 'start-quiz' : 'next', '', 'primary') + '</div></section>';
@@ -254,7 +235,7 @@ function quizView(lesson) {
       (passed ? 'Lesson complete' : 'Keep practicing') + '</h2><div class="score">' + score + '%</div><p>' +
       quiz.correct + ' of ' + lesson.questions.length + ' correct. Complete this lesson with ' + passScore + '% or higher.</p>' +
       status() + '<div class="actions">' + button('Retry quiz', 'start-quiz', '', 'secondary') +
-      (passed && next ? link('Next lesson', 'lesson/' + next.id, 'primary') : link('View progress', 'progress', 'primary')) +
+      (passed && next ? link('Next lesson', 'lesson/' + next.id, 'primary') : link('Return to learning path', 'learn', 'primary')) +
       '</div></section>';
   }
   const question = lesson.questions[index];
@@ -281,7 +262,7 @@ function render(focus) {
   stopAudio();
   const { section, lesson } = route();
   const progress = readProgress();
-  const views = { learn: learning, alphabet, articulation, progress: results };
+  const views = { learn: learning, alphabet, articulation };
   content.innerHTML = lesson ? quiz ? quizView(lesson) : lessonView(lesson) : views[section](progress);
   for (const item of document.querySelectorAll('nav a')) {
     if (item.hash === '#' + (lesson?.id === 'reading' ? 'lesson/reading' : lesson ? 'learn' : section)) item.setAttribute('aria-current', 'page');
@@ -453,7 +434,7 @@ document.querySelector('.main-nav a[href="#lesson/reading"]').addEventListener('
 });
 window.addEventListener('hashchange', navigate);
 window.addEventListener('storage', event => {
-  if ((event.key === storageKey || event.key === null) && ['learn', 'progress'].includes(route().section)) render();
+  if ((event.key === storageKey || event.key === null) && route().section === 'learn') render();
 });
 render();
 previousHash = location.hash;

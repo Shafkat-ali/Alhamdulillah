@@ -1,24 +1,26 @@
 import { letters } from './letters.js';
-import { alIkhlas } from './quran-text.js';
+import { alIkhlas, quranOpenings } from './quran-text.js';
 
 const card = (arabic, heading, body, speech) => ({ arabic, heading, body, speech });
+const guidedCard = (arabic, heading, steps, speech, audioKey) => ({ arabic, heading, steps, speech, audioKey });
 const question = (prompt, arabic, correct, distractors, explanation, arabicOptions = false) => ({
   prompt, arabic, correct, distractors, explanation, arabicOptions,
 });
 
 export const units = [
-  { title: 'Foundations', description: 'Recognize letters, read marks, and connect your first words.' },
-  { title: 'Reading marks', description: 'Build fluency with length, endings, and doubled letters.' },
+  { title: 'From letters to words', description: 'Name the letters, spot them in pairs, and learn to read your first words.' },
+  { title: 'Reading marks', description: 'Practice doubled vowel endings, long vowels, Sukoon, and Shaddah.' },
   { title: 'Quran reading', description: 'Practice articulation, introductory Tajweed, and a short surah.' },
 ];
 
 export const lessons = [
   {
-    id: 'letters', title: 'The Arabic alphabet', icon: 'أ', unit: 0,
+    id: 'letters', title: 'Single letters', icon: 'أ', unit: 0,
     description: 'Meet all 28 letters and notice how their shapes and dots differ.',
     cards: Array.from({ length: 7 }, (_, index) => ({
       heading: index === 0 ? 'Start with the letter shapes' : 'Look closely at the shapes',
-      body: 'Read the group from right to left. Pay attention to how many dots each letter has and where they sit.',
+      steps: ['Point to the first letter on the right.', 'Tap the square to hear the letter’s name.',
+        'Say the name aloud and notice its dots. Move one square to the left and repeat.'],
       letters: letters.slice(index * 4, index * 4 + 4),
     })),
     questions: [1, 5, 10, 12, 17, 21, 27].map(index => {
@@ -29,12 +31,62 @@ export const lessons = [
     }),
   },
   {
-    id: 'vowels', title: 'Short vowel marks', icon: 'بَ', unit: 0,
-    description: 'Read Fathah, Kasrah, and Dammah on a familiar letter.',
+    id: 'joining', title: 'Join two letters', icon: 'بت', unit: 0,
+    description: 'Recognize beginning, middle, and final shapes. Start with pairs before adding vowel marks.',
     cards: [
-      card('بَ', 'Fathah', 'The short stroke above Bāʾ adds a short a sound (ba).', 'بَ'),
-      card('بِ', 'Kasrah', 'The short stroke below Bāʾ adds a short i sound (bi).', 'بِ'),
-      card('بُ', 'Dammah', 'The small curl above Bāʾ adds a short u sound (bu).', 'بُ'),
+      guidedCard('بـ  ـبـ  ـب', 'Follow the shape of Bāʾ', [
+        'Start at the right with the beginning form.',
+        'Move left to the middle and final forms.',
+        'Find the single dot below Bāʾ in all three shapes.',
+      ]),
+      guidedCard('بت', 'Find two letters in one shape', [
+        'Point to Bāʾ on the right. It has one dot underneath.',
+        'Move left to Tāʾ. Look for its two dots above.',
+        'Say the two letter names in order.',
+      ]),
+      guidedCard('دب', 'Spot the break inside a pair', [
+        'Find Dāl on the right and Bāʾ on the left.',
+        'Notice the space after Dāl. It leaves a break before Bāʾ.',
+        'Name both letters from right to left.',
+      ]),
+    ],
+    questions: [
+      question('Which is the middle form of Bāʾ?', '', 'ـبـ', ['بـ', 'ـب'], 'The middle form connects on both sides.', true),
+      question('Which letter do you name first in this pair?', 'بت', 'Bāʾ', ['Tāʾ', 'Dāl'], 'Bāʾ is on the right and has one dot underneath.'),
+      question('Which letter leaves a break before the next one?', 'دب', 'Dāl', ['Bāʾ', 'Tāʾ'], 'Dāl does not connect to the letter that follows.'),
+    ],
+  },
+  {
+    id: 'quran-openings', title: 'Letter names at the start of surahs', icon: quranOpenings.alBaqarah, unit: 0,
+    description: 'Meet the Muqattaʿat, the named letters at the beginning of some surahs.',
+    cards: [
+      guidedCard(quranOpenings.alBaqarah, 'Al-Baqarah · 2:1', [
+        'Look from right to left and find Alif, Lām, and Mīm.',
+        'Name each letter separately.',
+        'Ask your teacher to model how the letter names are lengthened in recitation.',
+      ]),
+      guidedCard(quranOpenings.yaSin, 'Ya-Sin · 36:1', [
+        'Look for Yāʾ on the right and Sīn on the left.',
+        'Point to each letter and say its name.',
+      ]),
+    ],
+    questions: [
+      question('Which name comes first here?', quranOpenings.alBaqarah, 'Alif', ['Lām', 'Mīm'], 'Name Alif first, then Lām and Mīm.'),
+      question('Which two letter names appear here?', quranOpenings.yaSin, 'Yāʾ and Sīn', ['Sīn and Yāʾ', 'Yāʾ and Mīm'], 'Start with Yāʾ on the right, then name Sīn.'),
+    ],
+  },
+  {
+    id: 'vowels', title: 'Fathah, Kasrah, and Dammah', icon: 'بَ', unit: 0,
+    description: 'Read one short vowel at a time, then compare all three.',
+    cards: [
+      guidedCard('بَ', 'Fathah', ['Find the short stroke above Bāʾ.', 'Add a short a to the Bāʾ sound.', 'Read ba in one syllable.'], 'بَ'),
+      guidedCard('بِ', 'Kasrah', ['Find the short stroke below Bāʾ.', 'Add a short i to the Bāʾ sound.', 'Read bi in one syllable.'], 'بِ'),
+      guidedCard('بُ', 'Dammah', ['Find the small curl above Bāʾ.', 'Add a short u to the Bāʾ sound.', 'Read bu in one syllable.'], 'بُ'),
+      guidedCard('بَ  بِ  بُ', 'Compare the three marks', [
+        'Start on the right. Point to the mark above the first letter and read ba.',
+        'Move left. Point to the mark below the middle letter and read bi.',
+        'Find the curl on the last letter and read bu.',
+      ]),
     ],
     questions: [
       question('Which mark is on this letter?', 'بَ', 'Fathah', ['Kasrah', 'Dammah'], 'Fathah is a short stroke above the letter.'),
@@ -43,27 +95,46 @@ export const lessons = [
     ],
   },
   {
-    id: 'joining', title: 'Joining letters', icon: 'ـبـ', unit: 0,
-    description: 'See how beginning, middle, and final shapes fit together.',
+    id: 'words', title: 'Read two-letter words', icon: 'لَكَ', unit: 0,
+    description: 'Blend two vowelled letters first, then try a three-letter word.',
     cards: [
-      card('بـ  ـبـ  ـب', 'Bāʾ in a word', 'From the right, these are the beginning, middle, and final forms of Bāʾ. The dot stays underneath.'),
-      card('بَاب', 'Find the break', 'Read from right to left. Alif can join to the letter before it, but it leaves a break before the letter that follows. The same joining rule applies to Dāl, Dhāl, Rāʾ, Zāy, and Wāw.'),
+      guidedCard('لَكَ', 'Blend la and ka', [
+        'Find Lām on the right. Its Fathah gives la.',
+        'Find Kāf on the left. Its Fathah gives ka.',
+        'Put the two syllables together and read laka.',
+      ], 'لَكَ', 'words-laka'),
+      guidedCard('لِمَ', 'Blend li and ma', [
+        'Read Lām with Kasrah on the right: li.',
+        'Read Mīm with Fathah on the left: ma.',
+        'Blend the two syllables and read lima.',
+      ], 'لِمَ', 'words-lima'),
+      guidedCard('كَتَبَ', 'Read three short syllables', [
+        'Find Kāf, Tāʾ, and Bāʾ from right to left.',
+        'Read each letter with Fathah: ka, ta, ba.',
+        'Blend the three syllables and read kataba.',
+      ], 'كَتَبَ', 'words-1'),
+      guidedCard('قَلَم', 'Find the letters in order', [
+        'Point to Qāf, Lām, and Mīm from right to left.',
+        'Read Qāf and Lām with Fathah.',
+        'Finish on Mīm. In this drill we read the word stem without a final short vowel.',
+      ], 'قَلَمْ', 'words-2'),
     ],
     questions: [
-      question('Which is the middle form of Bāʾ?', '', 'ـبـ', ['بـ', 'ـب'], 'The middle form connects on both sides.', true),
-      question('Which letter breaks the connection to the next letter?', '', 'ا', ['ب', 'ت'], 'Alif can only connect to a preceding letter.', true),
+      question('Which syllable do you read first?', 'لِمَ', 'li', ['ma', 'la'], 'Start on the right with Lām and Kasrah.'),
+      question('Which letter do you read first?', 'كَتَبَ', 'Kāf', ['Tāʾ', 'Bāʾ'], 'Kāf is at the far right.'),
+      question('How many written letters do you see?', 'قَلَم', 'Three', ['Two', 'Four'], 'Qāf, Lām, and Mīm make three letters.'),
     ],
   },
   {
-    id: 'words', title: 'Read simple words', icon: 'قَلَم', unit: 0,
-    description: 'Blend the letters and marks of short practice words.',
+    id: 'tanween', title: 'Tanween', icon: 'بٌ', unit: 1,
+    description: 'Recognize the three doubled marks in connected reading.',
     cards: [
-      card('كَتَبَ', 'Read three short syllables', 'Start on the right. Find Kāf, Tāʾ, and Bāʾ. Each carries Fathah. Read ka, ta, ba, then blend them.', 'كَتَبَ'),
-      card('قَلَم', 'Find the letters in order', 'Start with Qāf, then Lām, then Mīm. The first two letters carry Fathah. Here we practice the word stem without a final short vowel.', 'قَلَمْ'),
+      card('بًا  بٍ  بٌ', 'Read the endings in order', 'From the right, these endings are an, in, and un when read in continuation in these drills. Stopping and neighboring sounds can change the reading.'),
+      card('كِتَابٌ', 'Find the doubled Dammah', 'Look for the doubled Dammah on the last letter. In this continuation drill the written ending is un.'),
     ],
     questions: [
-      question('Which letter do you read first?', 'كَتَبَ', 'Kāf', ['Tāʾ', 'Bāʾ'], 'Kāf is at the far right.'),
-      question('How many written letters do you see?', 'قَلَم', 'Three', ['Two', 'Four'], 'Qāf, Lām, and Mīm make three letters.'),
+      question('Which ending is marked on Bāʾ?', 'بٍ', 'in', ['an', 'un'], 'The doubled Kasrah indicates in in this drill.'),
+      question('Which form shows the un ending?', '', 'بٌ', ['بًا', 'بٍ'], 'The doubled Dammah indicates un in this drill.', true),
     ],
   },
   {
@@ -77,18 +148,6 @@ export const lessons = [
     questions: [
       question('Which pattern has a long ī?', '', 'بِي', ['بَا', 'بُو'], 'Kasrah followed by a non-vowelled Yāʾ gives long ī here.', true),
       question('How many counts is natural Madd?', 'بَا', 'Two', ['One', 'Three'], 'Natural Madd is held for two counts. Other Madd rules can differ.'),
-    ],
-  },
-  {
-    id: 'tanween', title: 'Tanween', icon: 'بٌ', unit: 1,
-    description: 'Recognize the three doubled marks in connected reading.',
-    cards: [
-      card('بًا  بٍ  بٌ', 'Read the endings in order', 'From the right, these endings are an, in, and un when read in continuation in these drills. Stopping and neighboring sounds can change the reading.'),
-      card('كِتَابٌ', 'Find the doubled Dammah', 'Look for the doubled Dammah on the last letter. In this continuation drill the written ending is un.'),
-    ],
-    questions: [
-      question('Which ending is marked on Bāʾ?', 'بٍ', 'in', ['an', 'un'], 'The doubled Kasrah indicates in in this drill.'),
-      question('Which form shows the un ending?', '', 'بٌ', ['بًا', 'بٍ'], 'The doubled Dammah indicates un in this drill.', true),
     ],
   },
   {

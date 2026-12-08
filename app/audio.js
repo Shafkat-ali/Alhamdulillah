@@ -1,5 +1,6 @@
 import { letters } from './letters.js';
 import { quranSamples } from './quran-samples.js';
+import { qaidaRecordings } from './qaida-practice.js';
 import { surahs } from './quran-text.js';
 
 export const reciter = 'Aaqib Azeez';
@@ -14,6 +15,7 @@ export function readingRecordingId(number, verse = 'full') {
 // These licensed human previews demonstrate individual letter sounds.
 // See audio/README.md for the source, review scope, and license.
 export const recordings = {
+  ...qaidaRecordings,
   ...Object.fromEntries(letters.flatMap(({ id }) => [
     ['letter-' + id, { file: 'letters/' + id + '.mp3', reader: 'Ruaa GHAREEB', letterPreview: 'sound' }],
     ['name-' + id, { file: 'names/' + id + '.mp3', reader: 'Ruaa GHAREEB', letterPreview: 'name' }],
@@ -66,16 +68,27 @@ export async function playAudio(id, report, onTime) {
     notify('A recording is not available for this example.');
     return;
   }
-  player = new Audio(recording.url ?? new URL('../audio/' + recording.file, import.meta.url));
-  player.onended = () => notify('Recording finished.');
-  player.onerror = () => notify('This recording could not be played.');
-  if (onTime) player.ontimeupdate = event => {
+  const clips = recording.sequence?.map(key => recordings[key]) ?? [recording];
+  const audio = player = new Audio();
+  const fail = () => notify('This recording could not be played.');
+  const title = recording.sequenceLabel ?? (recording.letterPreview ? 'letter ' + recording.letterPreview : 'recording');
+  audio.onerror = fail;
+  if (onTime) audio.ontimeupdate = event => {
     if (currentRun === run) onTime(event.currentTarget.currentTime);
   };
-  try {
-    await player.play();
-    notify((recording.letterPreview ? 'Playing letter ' + recording.letterPreview + ' · ' : 'Playing recording · ') + recording.reader);
-  } catch {
-    notify('This recording could not be played.');
+
+  async function playPart(index) {
+    if (currentRun !== run) return;
+    const clip = clips[index];
+    audio.onended = index + 1 < clips.length ? () => playPart(index + 1) : () => notify('Recording finished.');
+    audio.src = clip.url ?? new URL('../audio/' + clip.file, import.meta.url);
+    try {
+      await audio.play();
+      notify('Playing ' + title + ' · ' + recording.reader);
+    } catch {
+      fail();
+    }
   }
+
+  await playPart(0);
 }

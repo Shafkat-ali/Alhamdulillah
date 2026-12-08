@@ -157,6 +157,25 @@ progress::-moz-progress-bar { background: var(--green); border-radius: 5rem; }
 .practice-steps li::marker { color: var(--green); font-weight: 700; }
 .unit-transition { max-width: 48rem; border-inline-start: .25rem solid var(--green); padding: .65rem .85rem; margin-bottom: 1rem; background: var(--mist); }
 .practice-intro { margin-bottom: .85rem; }
+.lesson-audio { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .4rem 0; background: #fffdf8; border-bottom: 1px solid var(--line); margin-bottom: 1rem; }
+.lesson-audio .audio-status { margin: 0; min-height: 0; font-size: .88rem; }
+.lesson-audio button { flex-shrink: 0; min-height: 2.75rem; }
+.qaida-drill { margin-bottom: 1.4rem; }
+.qaida-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .15rem 1rem; background: var(--deep); color: #fff8e4; padding: .5rem .75rem; border-radius: .45rem .45rem 0 0; }
+.qaida-heading h2 { font-size: 1.08rem; line-height: 1.35; }
+.qaida-heading .arabic { font-size: 1.45rem; color: #f4dea0; }
+.qaida-drill > p { font-size: .9rem; margin: .6rem 0; max-width: 78ch; }
+.qaida-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); gap: 1px; padding: 1px; background: #cbc5aa; }
+.qaida-key { display: grid; align-content: center; justify-items: center; gap: .12rem; min-width: 0; min-height: 5rem; padding: .35rem .4rem; border: 0; text-align: center; background: #fffdf0; }
+.qaida-key:hover { background: #fff3d0; }
+.qaida-key:focus-visible { outline-offset: -3px; }
+.qaida-key small { color: var(--deep); font-size: .72rem; }
+.qaida-glyphs { max-width: 100%; line-height: 1.4; font-size: clamp(1.85rem, 4vw, 2.75rem); }
+.qaida-glyphs > .arabic { display: inline-block; }
+.qaida-phrase { grid-column: span 2; }
+.qaida-phrase .qaida-glyphs > .arabic:nth-child(3n + 1) { color: #144a75; }
+.qaida-phrase .qaida-glyphs > .arabic:nth-child(3n + 2) { color: #125944; }
+.qaida-phrase .qaida-glyphs > .arabic:nth-child(3n) { color: #8a402d; }
 .practice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr)); gap: 1px; padding: 0; list-style: none; background: #fffbee; border: 1px solid #c7c6a8; border-radius: .45rem; }
 .practice-tile { min-width: 0; padding: .75rem; box-shadow: 0 0 0 1px #c7c6a8; }
 .practice-tile h2 { font-size: .95rem; line-height: 1.4; color: var(--deep); margin-bottom: .45rem; }
@@ -174,6 +193,7 @@ button.practice-glyph:hover { border-color: var(--green); }
 .sample-tile .arabic { font-size: 2.05rem; line-height: 1.4; }
 .sample-tile > span { font-size: .78rem; }
 .lesson-sheet button[data-listening] { background: #fcf2ce; box-shadow: inset 0 0 0 2px #9b7021; }
+.lesson-sheet .qaida-key[data-listening] { background: #f8e19c; box-shadow: inset 0 0 0 2px #92621f; }
 .study-glyph { display: grid; place-items: center; margin-bottom: 1.2rem; min-height: 7rem; padding: .75rem; background: var(--mist); border-radius: .75rem; text-align: center; }
 .study-glyph .arabic { font-size: clamp(2rem, 7vw, 4.25rem); line-height: 1.45; }
 .reader-heading { background: var(--deep); color: #fff5dd; padding: clamp(1rem, 3vw, 2rem); border-radius: 1rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; margin-top: .45rem; }
@@ -238,6 +258,8 @@ button.practice-glyph:hover { border-color: var(--green); }
   .course-meter { margin-top: .65rem; }
   .letter-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .practice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .qaida-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .qaida-phrase { grid-column: span 3; }
   .practice-tile { padding: .6rem; }
   .practice-tile h2 { overflow-wrap: anywhere; }
   .letter-key .arabic { font-size: 2.5rem; }

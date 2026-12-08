@@ -29,6 +29,49 @@ test('continues through all three units without opening a test', async ({ page }
   expect(await page.locator('body').evaluate(body => body.scrollWidth)).toBeLessThanOrEqual(await page.locator('body').evaluate(body => innerWidth));
 });
 
+test('shows the expanded joined-letter grid and plays only the chosen tile', async ({ page }) => {
+  const requested = [];
+  await page.route('**/audio/names/*.mp3', route => {
+    requested.push(route.request().url().split('/').at(-1));
+    return route.fulfill({ path: 'audio/letters/ba.mp3', contentType: 'audio/mpeg' });
+  });
+  await page.goto('./#lesson/joining');
+  await expect(page.locator('.qaida-key')).toHaveCount(52);
+  const pairs = page.getByRole('region', { name: 'Recognize letters in pairs' });
+  const selected = pairs.getByRole('button', { name: /بس Letter names/ });
+  await selected.focus();
+  await page.keyboard.press('Enter');
+  await expect(selected).toHaveAttribute('data-listening', '');
+  await expect(page.locator('.qaida-key[data-listening]')).toHaveCount(1);
+  await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
+  expect(requested).toEqual(['ba.mp3', 'sin.mp3']);
+});
+
+test('plays the selected phrase word by word and cancels the queue when another tile is tapped', async ({ page }) => {
+  const requested = [];
+  await page.route('https://audio.qurancdn.com/wbw/*.mp3', route => {
+    requested.push(route.request().url().split('/').at(-1));
+    return route.fulfill({ path: 'audio/letters/ba.mp3', contentType: 'audio/mpeg' });
+  });
+  await page.goto('./#lesson/connected-review');
+  const phrase = page.getByRole('button', { name: /Word by word · 100:11/ });
+  await expect(phrase.locator('.arabic')).toHaveText(['إِنَّ', 'رَبَّهُم', 'بِهِمْ']);
+  await phrase.click();
+  await expect(phrase).toHaveAttribute('data-listening', '');
+  await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
+  expect(requested).toEqual(['100_011_001.mp3', '100_011_002.mp3', '100_011_003.mp3']);
+
+  requested.length = 0;
+  await phrase.click();
+  await expect(page.locator('.audio-status')).toContainText('Playing word by word');
+  const next = page.getByRole('button', { name: /Word by word · 89:19/ });
+  await next.click();
+  await expect(phrase).not.toHaveAttribute('data-listening');
+  await expect(next).toHaveAttribute('data-listening', '');
+  await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
+  expect(requested).toEqual(['100_011_001.mp3', '089_019_003.mp3', '089_019_004.mp3']);
+});
+
 test('shows incorrect feedback, scores a retry, and preserves the best score', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('navigation').getByRole('link', { name: 'Test', exact: true }).click();

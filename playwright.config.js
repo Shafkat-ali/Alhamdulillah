@@ -13,7 +13,7 @@ export default defineConfig({
     { name: 'mobile', use: { ...devices['Pixel 7'], channel: process.env.ALHAMDULILLAH_BROWSER || undefined } },
   ],
   webServer: {
-    command: 'npm run dev',
+    command: 'node scripts/serve.mjs',
     url: 'http://127.0.0.1:' + port + '/Alhamdulillah/',
     env: { ALHAMDULILLAH_PORT: String(port) },
   },

@@ -14,13 +14,15 @@ The `pairs/` files join two of the same CC BY-SA 4.0 name clips in reading order
 
 | Source | What we can use |
 | --- | --- |
-| [Quran Foundation audio](https://api-docs.quran.com/docs/tutorials/faq/#audio-and-recitations) | 21 selected examples stream from the provider’s public word-audio host. Each URL was matched to word metadata, with the verse reference retained in `app/quran-samples.js`. These clips come from the provider’s library and the repository stores only references to them. [Developer terms](https://api-docs.quran.com/legal/developer-terms/) |
+| [Quran Foundation audio](https://api-docs.quran.com/docs/tutorials/faq/#audio-and-recitations) | 21 selected examples stream from the provider’s public word-audio host, with verse references in `app/quran-samples.js`. The URL suffix counts spoken words and excludes pause marks. The Verses API can return an `audio_url` that counts these marks and plays a later word. [Developer terms](https://api-docs.quran.com/legal/developer-terms/) |
 | [Tanzil Uthmani text](https://tanzil.net/download/) | Full Quran text for selecting and cross-checking verses and words. The app displays selected excerpts verbatim under [Tanzil’s text license](https://tanzil.net/docs/Text_License). |
 | [Qamar Apps Qaida](https://apps.apple.com/us/app/al-qaida-al-nooraniya/id1063167536) | A teacher-recorded Qaida library from Mufti Mohammed Ghiyas Mohiuddin. [Qamar publishes under CC BY-SA 4.0](https://www.qamarapps.com/license), and [HifzPal credits 75 bundled drill clips](https://clearstackapps.com/apps/hifzpal/noorani-qaida/). A public package of individually indexed clips was not verified. |
 | [Classical Arabic short-vowel research dataset](https://www.mdpi.com/2076-3417/12/1/238) | The study covers 84 vowelled forms, but the [dataset](https://www.kaggle.com/datasets/amnaasif/arabic-short-vowels-audio-dataset) lists its audio copyright as held by the original authors. The recordings include participants with mixed backgrounds. |
 | [Quranic Universal Audio](https://github.com/QUD-Technologies/quranic-universal-audio) | Useful timing and reciter metadata for evaluating future reading features. Dataset terms and rights to the underlying recitations need separate checks before using recordings. |
 
 Quran word clips demonstrate a mark in a real word. The corpus cards retain their isolated practice forms, and the playable tiles show the exact associated Quran words. Tanween and other endings can sound different in a continuing recitation. The standalone short-vowel teaching bank still needs separately sourced recordings and teacher review.
+
+The audio audit compared all 21 word indexes with the verse text and screened the actual recordings using Arabic speech recognition. Six URLs were corrected after counting only spoken words. All 56 letter-name and sound files matched their labeled AmalKit source files byte for byte. The joined pairs matched their component names in order, and the four Al-Ikhlas files matched their corresponding sections in the full recording. These checks establish the source mapping. Qualified teacher review of pronunciation and recitation remains pending.
 
 ## Lesson and recitation recordings
 

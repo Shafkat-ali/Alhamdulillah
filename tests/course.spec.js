@@ -1,7 +1,38 @@
 import { test, expect } from '@playwright/test';
+import { statSync } from 'node:fs';
 import { lessons } from '../app/curriculum.js';
 import { alIkhlas, basmala, surahs } from '../app/quran-text.js';
 import { storageKey } from '../app/progress.js';
+import { recordings, readingRecordingId } from '../app/audio.js';
+import { qaidaPractice } from '../app/qaida-practice.js';
+import { letters } from '../app/letters.js';
+
+test('every lesson and reader tile resolves to a recording with valid source parts', () => {
+  for (const [id, entry] of Object.entries(recordings)) {
+    if (entry.file) expect(statSync(new URL('../audio/' + entry.file, import.meta.url)).size, id).toBeGreaterThan(0);
+    else if (entry.url) expect(new URL(entry.url).protocol, id).toBe('https:');
+    else expect(entry.sequence?.length, id).toBeGreaterThan(0);
+    for (const key of entry.sequence ?? []) {
+      expect(recordings[key]?.file ?? recordings[key]?.url, id + ' → ' + key).toBeTruthy();
+    }
+  }
+  const letterByGlyph = new Map(letters.map(letter => [letter.glyph, letter.id]));
+  const tiles = Object.values(qaidaPractice).flatMap(groups => groups.flatMap(group => group.tiles));
+  for (const tile of tiles) {
+    const recording = recordings[tile.verse ? readingRecordingId(...tile.verse) : tile.audio];
+    expect(recording, tile.parts.join(' ')).toBeDefined();
+    if (tile.letterIds) {
+      const names = Array.from(tile.parts[0], glyph => 'name-' + letterByGlyph.get(glyph));
+      expect(recording.sequence).toEqual(names);
+    }
+  }
+  for (const surah of surahs) {
+    expect(recordings[readingRecordingId(surah.number)]).toBeDefined();
+    for (let number = 1; number <= surah.verses.length; number++) {
+      expect(recordings[readingRecordingId(surah.number, number)]).toBeDefined();
+    }
+  }
+});
 
 test('continues through all three units without opening a test', async ({ page }) => {
   const errors = [];
@@ -31,20 +62,46 @@ test('continues through all three units without opening a test', async ({ page }
 
 test('shows the expanded joined-letter grid and plays only the chosen tile', async ({ page }) => {
   const requested = [];
-  await page.route('**/audio/names/*.mp3', route => {
+  await page.route('**/audio/{joined,names}/*.mp3', route => {
+    requested.push(route.request().url().split('/').at(-1));
+    return route.continue();
+  });
+  await page.goto('./#lesson/joining');
+  await expect(page.locator('.qaida-key')).toHaveCount(82);
+  const triples = page.getByRole('region', { name: 'Find the middle letter' });
+  const examples = [
+    ['سبق', ['Sīn', 'Bāʾ', 'Qāf']],
+    ['موس', ['Mīm', 'Wāw', 'Sīn']],
+  ];
+  for (const [word, names] of examples) {
+    const selected = triples.getByRole('button', { name: word + ' Letter names' });
+    await expect(selected.locator('.qaida-letter-names bdi')).toHaveText(names);
+    await selected.focus();
+    await page.keyboard.press('Enter');
+    await expect(selected).toHaveAttribute('data-listening', '');
+    await expect(page.locator('.qaida-key[data-listening]')).toHaveCount(1);
+    await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
+  }
+  expect(requested).toEqual(['sin-ba-qaf.mp3', 'mim-waw-sin.mp3']);
+});
+
+test('plays the complete Quran examples separately and shows all additional short words', async ({ page }) => {
+  const requested = [];
+  await page.route('https://audio.qurancdn.com/wbw/*.mp3', route => {
     requested.push(route.request().url().split('/').at(-1));
     return route.fulfill({ path: 'audio/letters/ba.mp3', contentType: 'audio/mpeg' });
   });
   await page.goto('./#lesson/joining');
-  await expect(page.locator('.qaida-key')).toHaveCount(52);
-  const pairs = page.getByRole('region', { name: 'Recognize letters in pairs' });
-  const selected = pairs.getByRole('button', { name: /بس Letter names/ });
-  await selected.focus();
-  await page.keyboard.press('Enter');
-  await expect(selected).toHaveAttribute('data-listening', '');
-  await expect(page.locator('.qaida-key[data-listening]')).toHaveCount(1);
-  await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
-  expect(requested).toEqual(['ba.mp3', 'sin.mp3']);
+  const words = page.getByRole('region', { name: 'Hear the complete words' });
+  for (const word of ['سَبَقَ', 'مُوسَىٰٓ']) {
+    const tile = words.getByRole('button').filter({ hasText: word });
+    await tile.click();
+    await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
+  }
+  expect(requested).toEqual(['008_068_005.mp3', '079_015_004.mp3']);
+  await page.goto('./#lesson/words');
+  await expect(page.getByRole('region', { name: 'More two-letter Quran words' }).getByRole('button')).toHaveCount(17);
+  await expect(page.getByRole('region', { name: 'More three-letter Quran words' }).getByRole('button')).toHaveCount(72);
 });
 
 test('plays the selected phrase word by word and cancels the queue when another tile is tapped', async ({ page }) => {

@@ -10,6 +10,8 @@ AmalKit credits Hafez Mawlana Abu Darda and Mawlana Akramul Haque Fenwi for revi
 
 The `pairs/` files join two of the same CC BY-SA 4.0 name clips in reading order, with a short pause between names. These adaptations are distributed under CC BY-SA 4.0. They model identifying letters in an unvowelled pair.
 
+The `joined/` drills play one local recording per tile. Each track uses the labeled name clips in right-to-left reading order, with 260 ms of added silence between clips. These adaptations are distributed under CC BY-SA 4.0. Regenerate them with `node scripts/build-joined-audio.mjs` when FFmpeg is installed. The manifest retains the component names for checking their order against the displayed Arabic. The separate comparison tiles use Quran Foundation’s recordings of سَبَقَ (8:68) and مُوسَىٰٓ (79:15).
+
 ## Audio and text libraries
 
 | Source | What we can use |
@@ -23,6 +25,10 @@ The `pairs/` files join two of the same CC BY-SA 4.0 name clips in reading order
 Quran word clips demonstrate a mark in a real word. The corpus cards retain their isolated practice forms, and the playable tiles show the exact associated Quran words. Tanween and other endings can sound different in a continuing recitation. The standalone short-vowel teaching bank still needs separately sourced recordings and teacher review.
 
 The audio audit compared all 21 word indexes with the verse text and screened the actual recordings using Arabic speech recognition. Six URLs were corrected after counting only spoken words. All 56 letter-name and sound files matched their labeled AmalKit source files byte for byte. The joined pairs matched their component names in order, and the four Al-Ikhlas files matched their corresponding sections in the full recording. These checks establish the source mapping. Qualified teacher review of pronunciation and recitation remains pending.
+
+The expanded audit matched 285 unique word and opening audio URLs to their spoken positions and 604 verse and surah URLs to the provider’s recitation listings. An initial audio segment decoded from each of the 889 streamed URLs. The 56 alphabet clips matched their source bytes. All 82 joined tracks were checked against the waveforms of their component name clips in order, and the four Al-Ikhlas verse cuts were matched to the bundled full recording. Representative recordings were also screened acoustically. These checks verify the recordings and mappings. A qualified Quran teacher still needs to review pronunciation.
+
+The extra word grids retain every distinct two- or three-letter form found in the bundled verses that carries an explicit short vowel, tanween, or sukoon on every letter. Forms already used elsewhere in the drills are excluded. References are derived from the spoken-word position in the Tanzil verse rather than the provider’s stop-mark-inclusive audio index.
 
 ## Lesson and recitation recordings
 

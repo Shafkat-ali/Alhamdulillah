@@ -8,6 +8,7 @@ import { readProgress, updateProgress, completed, passScore, storageKey } from '
 
 const content = document.querySelector('main');
 const storageMessage = 'This browser could not save changes. Progress will last only until you leave or reload.';
+const lettersDueForSound = new Set();
 let letterId = letters[0].id;
 let letterForm = 'Isolated';
 let regionId = regions[0].id;
@@ -96,8 +97,8 @@ function letterDetail(letter, progress) {
   const vowels = letter.id === 'alif' ? ['أَ', 'إِ', 'أُ', 'أْ'] :
     ['َ', 'ِ', 'ُ', 'ْ'].map(mark => letter.glyph + mark);
   return '<section class="panel letter-detail" aria-label="Letter details"><div class="letter-focus">' +
-    '<button type="button" class="letter-feature" data-action="audio" data-value="letter-' +
-    letter.id + '" aria-label="Play the sound for ' + letter.name + '">' + arabic(letter.glyph) + speaker +
+    '<button type="button" class="letter-feature" data-action="letter-feature" data-value="' +
+    letter.id + '" aria-label="Play recording for ' + letter.name + '">' + arabic(letter.glyph) + speaker +
     '</button><div class="letter-copy"><h2>' + letter.name + '</h2><div class="letter-listen">' +
     button(speaker + ' Hear sound', 'audio', 'letter-' + letter.id, 'primary') +
     button(speaker + ' Hear name', 'audio', 'name-' + letter.id, 'secondary') +
@@ -122,7 +123,7 @@ function alphabet(progress) {
     arabic(letterForms(letter)[letterForm]) +
     (progress.letters.includes(letter.id) ? '<span class="practice-check" aria-hidden="true">✓</span>' : '') + '</button>').join('');
   const practiced = letters.filter(letter => progress.letters.includes(letter.id)).length;
-  return header('Arabic alphabet', 'Start at the top right. Tap any square to highlight it and hear the letter.') +
+  return header('Arabic alphabet', 'Start at the top right. Tap a letter to hear its name. Tap it again to hear its short sound.') +
     '<div class="alphabet-workspace"><section class="panel letter-chart" aria-labelledby="chart-title">' +
     '<div class="chart-heading"><h2 id="chart-title">Listen to the letters</h2><span>' + practiced + ' of 28 practiced</span></div>' +
     '<div class="form-picker" role="group" aria-label="Letter position">' +
@@ -368,12 +369,16 @@ content.addEventListener('click', event => {
   const { lesson } = route();
   switch (action) {
     case 'letter':
-      letterId = value;
-      if (target.getAttribute('aria-pressed') !== 'true') {
+    case 'letter-feature': {
+      if (letterId !== value) {
+        letterId = value;
         render('[data-action="letter"][data-value="' + value + '"]');
       }
-      playPreview('letter-' + value);
+      const playSound = lettersDueForSound.delete(value);
+      if (!playSound) lettersDueForSound.add(value);
+      playPreview((playSound ? 'letter-' : 'name-') + value);
       break;
+    }
     case 'letter-step': {
       letterId = value;
       const direction = target.textContent === 'Previous' ? -1 : 1;

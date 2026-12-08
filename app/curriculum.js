@@ -142,6 +142,14 @@ export const lessons = [
     ],
   },
   {
+    id: 'vowel-review', title: 'Short vowels and tanween practice', icon: 'بً', unit: 1, cards: [],
+    description: 'Read mixed examples with single vowels and doubled endings.',
+  },
+  {
+    id: 'small-signs', title: 'Small alif, yāʾ, and wāw', icon: 'ذَٰ', unit: 1, cards: [],
+    description: 'Recognize the small signs used in Uthmani Quran writing.',
+  },
+  {
     id: 'madd', title: 'Long vowels and Madd', icon: 'بَا', unit: 1,
     description: 'Recognize the three basic long-vowel patterns.',
     cards: [
@@ -177,6 +185,10 @@ export const lessons = [
       question('Which consonant is doubled?', 'رَبِّ', 'Bāʾ', ['Rāʾ', 'Yāʾ'], 'Shaddah is on Bāʾ.'),
       question('Which vowel is paired with the doubled Nūn?', 'إِنَّ', 'Fathah', ['Kasrah', 'Dammah'], 'The stroke above the Shaddah is Fathah.'),
     ],
+  },
+  {
+    id: 'combined-marks', title: 'Combine shaddah, sukoon, and madd', icon: 'لَّ', unit: 1, cards: [],
+    description: 'Practice words with two shaddahs and words that mix doubling, closure, and length.',
   },
   {
     id: 'quran-words', title: 'Words from the Quran', icon: 'ٱلْحَمْدُ', unit: 2,
@@ -217,6 +229,14 @@ export const lessons = [
       question('Which mark shows a doubled Nūn in this example?', 'إِنَّ', 'Shaddah', ['Sukoon', 'Kasrah'], 'The Shaddah on Nūn marks doubling and calls for ghunnah here.'),
       question('Which feature lengthens the first vowel?', 'قَالَ', 'Natural Madd', ['Tanween', 'Ghunnah'], 'The Fathah followed by alif gives natural Madd in this example.'),
     ],
+  },
+  {
+    id: 'connected-review', title: 'Review with Quran phrases', icon: 'إِنَّ', unit: 2, cards: [],
+    description: 'Review the marks in short phrases, then hear them within complete verses.',
+  },
+  {
+    id: 'uthmani-spelling', title: 'Written forms and reading cues', icon: 'عَلَىٰ', unit: 2, cards: [],
+    description: 'Compare Quran spellings with what you hear in selected words.',
   },
   {
     id: 'reading', title: 'Quran reading', icon: 'قُلْ', unit: 2,

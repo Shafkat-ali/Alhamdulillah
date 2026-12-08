@@ -6,9 +6,9 @@ Alhamdulillah is a self-paced introduction to Quranic Arabic reading for childre
 
 - Tap any of the 28 alphabet squares or the large letter to alternate between its full name and short sound, starting with the name. Switch the board between isolated, beginning, middle, and final shapes. The selected-letter panel shows reading marks, has separate name and sound buttons, and lets you mark the letter as practiced.
 - Use a five-region articulation map with keyboard-accessible hotspots and links to relevant letters.
-- Follow 13 lessons in three units. The first unit follows the early Qaida sequence: single letters, joined pairs, the letter names at the start of surahs, and the three short vowels. Then blend two-letter words before trying three letters.
+- Follow 18 lessons in three units. The first unit has single letters, 52 joined-letter drills, the 14 opening-letter patterns, and the three short vowels. Then blend two-letter words before trying three letters.
 - Practice Tanween, Madd, Sukoon, and Shaddah in Reading Marks. Quran Reading covers selected Quranic words, Makharij, introductory Tajweed, and short surahs.
-- See every example in a lesson together in a right-to-left grid. Tap a tile with a play icon to hear its recording, and open its reading steps when needed. The learning path saves completion when you continue to the next lesson or finish the course.
+- See each lesson’s examples together in right-to-left grids with Arabic and English headings. Tap to hear the highlighted tile. Phrase tiles play only their displayed words, and full-verse tiles demonstrate connected reading. The learning path saves completion when you continue to the next lesson or finish the course.
 - Open **Test** to check a topic whenever you want. Tests give immediate feedback and save the best score separately. A passing test score is 75%.
 - Open Quran Reading to choose from Al-Fatihah and all 37 surahs of Juz Amma (78–114). Tap any of the 571 verses to hear it in place or play the whole surah. Adjust the Arabic text size and choose whether to see reading guidance.
 
@@ -44,6 +44,7 @@ In the GitHub repository, choose **Settings → Pages → Build and deployment �
 | `app/curriculum.js` | Units, lesson cards, and quizzes |
 | `app/quran-text.js` | Verbatim Tanzil Uthmani verse text for Al-Fatihah and Juz Amma with its copyright notice |
 | `app/quran-samples.js` | Quran word text, verse references, and matched on-demand audio |
+| `app/qaida-practice.js` | Bilingual drill groups, joined-letter combinations, and audio for Quran excerpts |
 | `app/main.js` | Navigation and learning interactions |
 | `app/progress.js` | Versioned local storage and completion rules |
 | `app/audio.js`, `audio/` | Recording manifest, files, and optional preview playback |
@@ -74,7 +75,7 @@ The 28 letter-name clips and 28 letter-sound clips are recorded by Ruaa GHAREEB,
 ## Content and limitations
 
 - Lesson content follows Hafs ‘an Asim provisionally. A qualified Quran teacher still needs to review the Arabic text, contextual and stopping cues, articulation, audio, and Tajweed before the materials are treated as authoritative.
-- The beginner sequence draws on Al-Qaida Al-Nourania. The practice pairs, word drills, and English directions are original teaching material. Page-by-page alignment with the user’s exact printing is pending. [Qamar Apps ebook](https://ebooks.qamarapps.com/ebooks/al-qaida-al-nooraniya/HTML/files/assets/basic-html/page-1.html) · [Arabic edition lesson order](https://quranhabit.com/en/blog/noorani-qaida/)
+- The beginner sequence draws on Al-Qaida Al-Nourania. The guide maps the headings visible in the supplied pages to the lessons and links the audio and text sources. [Qaida reference guide](docs/qaida-reference.md)
 - The Quran reader and the sample openings from Al-Baqarah and Ya-Sin use verbatim Tanzil Uthmani 1.1 verses under CC BY 3.0. The Basmala is verse 1 in Al-Fatihah and appears separately before the numbered verses of the other surahs. [Tanzil text license](https://tanzil.net/docs/Text_License)
 - The articulation map shows broad areas. Its stylized profile and written cues serve as orientation for guided practice. [Haydari Madrasah Tajweed reference](https://madrasahonline.org/wp-content/uploads/2021/06/Tajweed-Final-Nov-2020.pdf#page=75)
 - Quizzes measure recognition. Progress is shared by people using the same browser profile on the same site. It can be lost if site data is cleared, in private browsing, or when switching devices. The site keeps progress in memory if local storage is blocked.

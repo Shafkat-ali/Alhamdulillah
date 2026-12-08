@@ -17,6 +17,8 @@ const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
 const arabic = value => '<bdi class="arabic" lang="ar" dir="rtl">' + escape(value) + '</bdi>';
+const speaker = '<span aria-hidden="true" class="speaker">▶</span>';
+const audioStatus = () => '<p class="audio-status" role="status" aria-live="polite"></p>';
 const button = (label, action, value = '', style = '') =>
   '<button type="button" class="' + style + '" data-action="' + action + '" data-value="' + escape(value) + '">' + label + '</button>';
 const link = (label, target, style = '') =>
@@ -68,17 +70,16 @@ function audioControl(id, preview) {
   if (!label) return '';
   const note = recordings[id] ? '' :
     '<small>Synthetic audio (unverified). Browser speech cannot teach Quranic pronunciation.</small>';
-  return '<div class="audio">' + button('<span aria-hidden="true">▷</span> ' + label, 'audio', id, 'secondary') +
-    note + '<p class="audio-status" role="status" aria-live="polite"></p></div>';
+  return '<div class="audio">' + button(speaker + ' ' + label, 'audio', id, 'secondary') + note + '</div>';
 }
 
 function letterDetail(letter, progress) {
   const learned = progress.letters.includes(letter.id);
   const forms = [letter.glyph, letter.joinsNext ? letter.glyph + 'ـ' : '—',
     letter.joinsNext ? 'ـ' + letter.glyph + 'ـ' : '—', 'ـ' + letter.glyph];
-  return '<section class="panel letter-detail" aria-label="Letter details"><div class="letter-feature">' +
-    arabic(letter.glyph) + '</div><div class="letter-copy"><h2>' + letter.name + '</h2><p>' + letter.cue +
-    '</p>' + audioControl('letter-' + letter.id, letter.speech) +
+  return '<section class="panel letter-detail" aria-label="Letter details"><button type="button" class="letter-feature" data-action="audio" data-value="letter-' +
+    letter.id + '" aria-label="Play the sound for ' + letter.name + '">' + arabic(letter.glyph) + speaker +
+    '</button><div class="letter-copy"><h2>' + letter.name + '</h2><p>' + letter.cue + '</p>' +
     '<dl class="forms">' + forms.map((value, index) => '<div><dt>' + ['Isolated', 'Beginning', 'Middle', 'Final'][index] +
       '</dt><dd>' + (value === '—' ? '<span aria-label="No joined form">—</span>' : arabic(value)) +
       '</dd></div>').join('') + '</dl>' +
@@ -90,10 +91,15 @@ function letterDetail(letter, progress) {
 function alphabet(progress) {
   const selected = letters.find(letter => letter.id === letterId);
   const grid = letters.map(letter => '<button type="button" class="letter-key" data-action="letter" data-value="' +
-    letter.id + '" aria-pressed="' + (letter === selected) + '">' + arabic(letter.glyph) + '<span dir="ltr">' +
+    letter.id + '" aria-pressed="' + (letter === selected) + '" aria-label="Play ' + letter.name +
+    (progress.letters.includes(letter.id) ? ', practiced' : '') + '">' + arabic(letter.glyph) + speaker + '<span dir="ltr">' +
     letter.name + (progress.letters.includes(letter.id) ? ' <span aria-label="practiced">✓</span>' : '') + '</span></button>').join('');
-  return header('Arabic alphabet', 'Choose a letter to see its forms, read its articulation cue, and try the audio control.') +
-    '<section class="letter-grid" dir="rtl" aria-label="28 Arabic letters">' + grid + '</section>' + letterDetail(selected, progress);
+  return header('Arabic alphabet', 'Tap any letter to hear its sound. Scroll below the grid for the selected letter’s forms and articulation cue.') +
+    audioStatus() + '<section class="letter-grid" dir="rtl" aria-label="28 Arabic letters">' + grid + '</section>' +
+    letterDetail(selected, progress) +
+    '<p class="small audio-credit">Letter sound recordings by Ruaa GHAREEB, via <a href="https://amalkit.com/arabic-alphabet">AmalKit</a> ' +
+    'and <a href="https://commons.wikimedia.org/wiki/Special:ListFiles/Ruaa_GHAREEB">Wikimedia Commons</a>. ' +
+    '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Use a teacher for Quranic pronunciation.</p>';
 }
 
 function articulation() {
@@ -140,16 +146,22 @@ function lessonAudio(lesson, card) {
 function lessonView(lesson) {
   const card = lesson.cards[step];
   const last = step === lesson.cards.length - 1;
-  const glyphs = card.letters?.map(letter => button(arabic(letter.glyph) + '<span>' + letter.name + '</span>',
-    'open-letter', letter.id, 'secondary')).join('');
+  const audioId = lesson.id + '-' + (step + 1);
+  const glyphs = card.letters?.map(letter => button(arabic(letter.glyph) + '<span>' + letter.name + '</span>' + speaker,
+    'audio', 'letter-' + letter.id, 'secondary')).join('');
+  const glyph = audioLabel(audioId, card.speech) ?
+    button(arabic(card.arabic) + speaker, 'audio', audioId, 'study-glyph playable-glyph') :
+    '<div class="study-glyph">' + arabic(card.arabic) + '</div>';
   return '<div class="lesson-nav">' + link('Learning path', 'learn', 'back-link') +
     '<span>Unit ' + (lesson.unit + 1) + ' · ' + units[lesson.unit].title + '</span></div>' +
     '<div class="page-heading"><h1>' + lesson.title + '</h1><p>' + lesson.description + '</p></div>' +
     '<section class="panel study"><div class="study-meta"><span>Card ' + (step + 1) + ' of ' + lesson.cards.length +
     '</span>' + meter(step + 1, lesson.cards.length, 'Lesson cards') + '</div>' +
-    (glyphs ? '<div class="study-letters" dir="rtl">' + glyphs + '</div>' : '<div class="study-glyph">' + arabic(card.arabic) + '</div>') +
+    (glyphs ? '<div class="study-letters" dir="rtl">' + glyphs + '</div>' : glyph) +
     '<h2 id="card-heading" tabindex="-1">' + card.heading + '</h2><p>' + card.body + '</p>' +
-    lessonAudio(lesson, card) + (lesson.id === 'makharij' ? link('Open articulation map', 'articulation', 'back-link') : '') +
+    lessonAudio(lesson, card) + audioStatus() +
+    (glyphs ? link('Open the full alphabet', 'alphabet', 'back-link') : '') +
+    (lesson.id === 'makharij' ? link('Open articulation map', 'articulation', 'back-link') : '') +
     '<div class="actions">' + (step ? button('Previous card', 'previous', '', 'secondary') : '') +
     button(last ? 'Take the quiz' : 'Next card', last ? 'start-quiz' : 'next', '', 'primary') + '</div></section>';
 }
@@ -233,6 +245,16 @@ function record(change) {
   if (!updateProgress(change)) storageWarning = storageMessage;
 }
 
+function playPreview(id, lesson) {
+  const preview = id.startsWith('letter-') ?
+    letters.find(letter => letter.id === id.slice(7))?.speech : lesson?.cards[step].speech;
+  const label = content.querySelector('.audio-status');
+  if (label) {
+    label.textContent = 'Loading audio…';
+    playAudio(id, preview, message => { label.textContent = message; });
+  }
+}
+
 content.addEventListener('click', event => {
   const target = event.target.closest('button[data-action]');
   if (!target) return;
@@ -241,8 +263,10 @@ content.addEventListener('click', event => {
   switch (action) {
     case 'letter':
       letterId = value;
-      render('[data-action="letter"][data-value="' + value + '"]');
-      content.querySelector('.letter-detail').scrollIntoView({ block: 'nearest' });
+      if (target.getAttribute('aria-pressed') !== 'true') {
+        render('[data-action="letter"][data-value="' + value + '"]');
+      }
+      playPreview('letter-' + value);
       break;
     case 'open-letter':
       letterId = value;
@@ -259,13 +283,9 @@ content.addEventListener('click', event => {
       }));
       render('[data-action="practice"]');
       break;
-    case 'audio': {
-      const text = value.startsWith('letter-') ?
-        letters.find(letter => letter.id === value.slice(7))?.speech : lesson?.cards[step].speech;
-      const label = target.closest('.audio').querySelector('.audio-status');
-      playAudio(value, text, message => { label.textContent = message; });
+    case 'audio':
+      playPreview(value, lesson);
       break;
-    }
     case 'previous':
     case 'next':
       step += action === 'next' ? 1 : -1;

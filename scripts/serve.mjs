@@ -12,6 +12,7 @@ const mime = {
   '.mp3': 'audio/mpeg',
   '.ogg': 'audio/ogg',
   '.wav': 'audio/wav',
+  '.ttf': 'font/ttf',
   '.woff2': 'font/woff2',
 };
 

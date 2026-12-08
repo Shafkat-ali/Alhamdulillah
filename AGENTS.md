@@ -4,7 +4,7 @@
 
 - Teach Quranic Arabic reading from a beginner level. Keep clear labels, large Arabic, and optional practice for every lesson.
 - Use the provisional Hafs ‘an Asim baseline. Mark new Quranic text, Tajweed content, and pronunciation guidance as provisional until a qualified teacher reviews them.
-- Keep recorded Arabic and Quran recitation out of the repository until permission and reviewer sign-off are documented. Use browser speech only for labeled, opt-in generic practice previews.
+- Document source and reuse permission for human letter previews and keep their review status visible. Require reviewer sign-off before presenting any recording as Quran pronunciation or recitation. Use browser speech only for labeled, opt-in generic practice previews.
 
 ## Architecture
 

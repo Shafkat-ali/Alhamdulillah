@@ -4,7 +4,7 @@ Alhamdulillah is a self-paced introduction to Quranic Arabic reading for childre
 
 ## What learners can do
 
-- Explore all 28 letters, see contextual joining forms, read articulation cues, and mark individual letters practiced.
+- Tap any of the 28 letters to hear its recorded sound, see contextual joining forms, read articulation cues, and mark individual letters practiced.
 - Use a five-region articulation map with keyboard-accessible hotspots and links to relevant letters.
 - Work through 12 lessons in three units. Foundations cover letters, short vowels, joining, and simple words. Reading Marks covers Madd, Tanween, Sukoon, and Shaddah. Quran Reading covers selected Quranic words, Makharij, introductory Tajweed, and the four verses of Al-Ikhlas.
 - Get feedback after each quiz answer and retry as often as needed. A score of 75% completes a lesson. The Progress page shows best scores and three achievements.
@@ -42,6 +42,7 @@ In the GitHub repository, choose **Settings → Pages → Build and deployment �
 | `app/main.js` | Navigation and learning interactions |
 | `app/progress.js` | Versioned local storage and completion rules |
 | `app/audio.js`, `audio/` | Recording manifest, files, and optional preview playback |
+| `fonts/` | Self-hosted Amiri Naskh typeface and its SIL Open Font License |
 | `app/diagram.js` | Articulation profile drawing |
 | `scripts/`, `tests/`, `.github/workflows/` | Build, preview, Playwright, and CI/deployment |
 
@@ -54,7 +55,15 @@ Place licensed, teacher-reviewed MP3, Ogg, or WAV files under `audio/`. Add an e
 'reading-1': { file: 'al-ikhlas/112-1.mp3', reader: 'Reader name' },
 ```
 
-With a matching entry the app plays the recording and reports playback errors. Record the reader, permission or license, reviewer, Quran reference or drill, and recitation tradition with each contribution. The initial release ships without professionally recorded clips. Optional browser-generated letter-name and drill previews are explicitly labeled **synthetic audio (unverified)**. Availability depends on an Arabic system voice and browser support. Use a qualified teacher for Quranic pronunciation. The app offers no synthesized playback for Quran verse cards.
+With a matching entry the app plays the recording and reports playback errors. Record the reader, permission or license, reviewer, Quran reference or drill, and recitation tradition with each contribution.
+
+The 28 letter-sound clips are recorded by Ruaa GHAREEB, supplied through AmalKit’s CC BY-SA 4.0 conversion of the Wikimedia Commons originals. Attribution and the review scope are in [audio/README.md](audio/README.md). Tap the letter on the alphabet grid, the large selected letter, or a letter on the alphabet lesson card. Optional browser-generated previews for drills such as the short vowels are labeled **synthetic audio (unverified)** and depend on Arabic voice availability. Use a qualified teacher for Quranic pronunciation. Quran verse cards require a reviewed human recording for playback.
+
+## Listening resources
+
+- AmalKit shows all 28 letters and their joined forms, with separate controls for names and sounds. [Interactive Arabic alphabet](https://amalkit.com/arabic-alphabet)
+- Voices of Quran demonstrates letter names read by Mahmoud Khalil Al-Husary in surah openings. [Arabic letters in recitation](https://voicesofquran.org/learn/arabic-letters)
+- Quran.com displays the Arabic verses of Al-Ikhlas alongside recitation. [Surat Al-Ikhlas](https://quran.com/al-ikhlas)
 
 ## Content and limitations
 

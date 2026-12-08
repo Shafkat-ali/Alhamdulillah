@@ -33,7 +33,7 @@ test('labels synthetic previews and reports an unavailable voice', async ({ page
   await page.addInitScript(() => {
     Object.defineProperty(window.speechSynthesis, 'getVoices', { value: () => [] });
   });
-  await page.goto('./#alphabet');
+  await page.goto('./#lesson/vowels');
   await page.getByRole('button', { name: 'Play synthetic preview' }).click();
   await expect(page.getByText(/Synthetic audio \(unverified\)/)).toBeVisible();
   await expect(page.getByText('No Arabic preview voice is available in this browser.')).toBeVisible();
@@ -57,11 +57,11 @@ test('a configured recording loads and plays under the GitHub Pages subpath', as
   await page.route('**/app/audio.js', async route => {
     const response = await route.fetch();
     const body = (await response.text()).replace('export const recordings = {',
-      'export const recordings = { "letter-alif": { file: "test.wav", reader: "Test reader" },');
+      'export const recordings = { "vowels-1": { file: "test.wav", reader: "Test reader" },');
     await route.fulfill({ response, body });
   });
   await page.route('**/Alhamdulillah/audio/test.wav', route => route.fulfill({ body: wave, contentType: 'audio/wav' }));
-  await page.goto('./#alphabet');
+  await page.goto('./#lesson/vowels');
   await page.getByRole('button', { name: 'Play recording' }).click();
   await expect(page.getByText('Recording finished.')).toBeVisible();
 });
@@ -78,8 +78,24 @@ test('uses an available Arabic voice for an explicitly requested preview', async
       constructor(text) { this.text = text; }
     };
   });
-  await page.goto('./#alphabet');
+  await page.goto('./#lesson/vowels');
   await page.getByRole('button', { name: 'Play synthetic preview' }).click();
   await expect(page.getByText('Playing synthetic audio (unverified).')).toBeVisible();
-  expect(await page.evaluate(() => window.previewCalls)).toEqual([{ text: 'أَلِف', lang: 'ar-SA' }]);
+  expect(await page.evaluate(() => window.previewCalls)).toEqual([{ text: 'بَ', lang: 'ar-SA' }]);
+});
+
+test('taps a letter to play its human recording and replays the large glyph', async ({ page }) => {
+  await page.goto('./#alphabet');
+  const ba = page.getByRole('button', { name: 'Play Bāʾ', exact: true });
+  await Promise.all([
+    page.waitForResponse(response => response.url().endsWith('/Alhamdulillah/audio/letters/ba.mp3') && response.ok()),
+    ba.getByText('ب', { exact: true }).click(),
+  ]);
+  await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
+  await page.getByRole('button', { name: 'Play the sound for Bāʾ' }).click();
+  await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
+  await page.goto('./#lesson/letters');
+  await page.locator('.study-letters').getByText('ت', { exact: true }).click();
+  await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
+  await expect(page).toHaveURL(/#lesson\/letters$/);
 });

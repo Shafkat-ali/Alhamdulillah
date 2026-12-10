@@ -2,6 +2,7 @@ import { letters } from './letters.js';
 import { quranSamples } from './quran-samples.js';
 import { qaidaRecordings } from './qaida-practice.js';
 import { t } from './i18n.js';
+import { readingMarks } from './reading-marks.js';
 import { surahs } from './quran-text.js';
 
 export const reciter = 'Aaqib Azeez';
@@ -17,6 +18,9 @@ export function readingRecordingId(number, verse = 'full') {
 // See audio/README.md for the source, review scope, and license.
 export const recordings = {
   ...qaidaRecordings,
+  ...Object.fromEntries(letters.flatMap(letter => readingMarks(letter).map(({ recording, url }) => [
+    recording, { url, reader: 'Quran Foundation' },
+  ]))),
   ...Object.fromEntries(letters.flatMap(({ id }) => [
     ['letter-' + id, { file: 'letters/' + id + '.mp3', reader: 'Ruaa GHAREEB', letterPreview: 'sound' }],
     ['name-' + id, { file: 'names/' + id + '.mp3', reader: 'Ruaa GHAREEB', letterPreview: 'name' }],

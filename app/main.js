@@ -7,6 +7,7 @@ import { qaidaPractice } from './qaida-practice.js';
 import { drawProfile } from './diagram.js';
 import { readProgress, updateProgress, completed, passScore, storageKey } from './progress.js';
 import { currentLanguage, setLanguage, t } from './i18n.js';
+import { readingMarks } from './reading-marks.js';
 
 const content = document.querySelector('main');
 const languageSelect = document.querySelector('#language-select');
@@ -112,8 +113,12 @@ function letterDetail(letter, progress) {
   const position = letters.indexOf(letter);
   const shapes = (className, rows) => '<dl class="forms ' + className + '">' + rows.map(([label, glyph]) =>
     '<div><dt>' + tx(label) + '</dt><dd>' + arabic(glyph) + '</dd></div>').join('') + '</dl>';
-  const vowels = letter.id === 'alif' ? ['أَ', 'إِ', 'أُ', 'أْ'] :
-    ['َ', 'ِ', 'ُ', 'ْ'].map(mark => letter.glyph + mark);
+  const markTiles = readingMarks(letter).map(mark => button(
+    '<span>' + speaker + ' ' + tx(mark.label) + '</span>' +
+    arabic(mark.glyph) + '<span class="mark-example">' + arabic(mark.word) +
+    ' <bdi dir="ltr">' + escape(mark.reference) + '</bdi></span>',
+    'audio', mark.recording, 'mark-key',
+  )).join('');
   return '<section class="panel letter-detail" aria-label="' + tx('Letter details') + '"><div class="letter-focus">' +
     '<button type="button" class="letter-feature" data-action="letter-feature" data-value="' +
     letter.id + '" aria-label="' + tx('Play recording for {name}', { name: t(letter.name) }) + '">' + arabic(letter.glyph) + speaker +
@@ -123,7 +128,11 @@ function letterDetail(letter, progress) {
     '</div></div></div><p>' + tx(letter.cue) + '</p>' +
     '<h3>' + tx('Letter shapes') + '</h3>' + shapes('joining-forms', Object.entries(letterForms(letter))) +
     '<h3>' + tx(letter.id === 'alif' ? 'Hamzah on Alif' : 'With reading marks') + '</h3>' +
-    shapes('vowel-forms', ['Fathah', 'Kasrah', 'Dammah', 'Sukoon'].map((name, index) => [name, vowels[index]])) +
+    '<p class="small mark-note">' + t('Tap a mark to hear it in the Quran word shown. Text from {text}. Audio from {source}.', {
+      text: '<a href="https://tanzil.net/">Tanzil</a>',
+      source: '<a href="https://quran.foundation/">' + tx('Quran Foundation') + '</a>',
+    }) + '</p><div class="forms vowel-forms" role="group" aria-label="' + tx('Reading mark examples') + '">' +
+    markTiles + '</div>' + audioStatus() +
     (letter.joinsNext ? '' : '<p class="small">' + tx('Notice the break after this letter, even in the middle of a word.') + '</p>') +
     '<div class="letter-controls">' +
     (position > 0 ? button(tx('Previous'), 'letter-step', letters[position - 1].id, 'secondary') :
@@ -151,7 +160,7 @@ function alphabet(progress) {
     Object.keys(letterForms(selected)).map(form => '<button type="button" class="reader-toggle" data-action="letter-form" ' +
       'data-value="' + form + '" aria-pressed="' + (letterForm === form) + '">' + tx(form) + '</button>').join('') + '</div>' +
     '<section class="letter-grid" dir="rtl" aria-label="' + tx('28 Arabic letters') + '">' + grid + '</section>' +
-    audioStatus() + '</section>' + letterDetail(selected, progress) + '</div>' +
+    '</section>' + letterDetail(selected, progress) + '</div>' +
     '<p class="small audio-credit">' +
     t('Letter recordings by {reader}, via {site} and {source}. {license}. Use a teacher for Quranic pronunciation.', {
       reader: tx('Ruaa GHAREEB'),
@@ -408,10 +417,10 @@ function playPreview(id, control, verse = -1) {
   label.textContent = t('Loading audio…');
   const stop = content.querySelector('[data-action="stop-recitation"]');
   if (!stop) {
-    content.querySelector('.lesson-sheet [data-listening]')?.removeAttribute('data-listening');
+    content.querySelector('.lesson-sheet [data-listening], .vowel-forms [data-listening]')?.removeAttribute('data-listening');
     const stopPractice = content.querySelector('[data-action="stop-practice"]');
     if (stopPractice) stopPractice.disabled = false;
-    const tile = control?.closest('.lesson-sheet') ? control : undefined;
+    const tile = control?.closest('.lesson-sheet, .vowel-forms') ? control : undefined;
     tile?.setAttribute('data-listening', '');
     playAudio(id, (message, finished) => {
       label.textContent = message;

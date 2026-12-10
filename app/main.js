@@ -130,9 +130,9 @@ function letterDetail(letter, progress) {
     '<p class="small mark-note">' + tx('Tap to hear the short syllable. Sukoon ends the syllable without adding a vowel.') +
     '</p><div class="forms vowel-forms" role="group" aria-label="' + tx('Reading mark examples') + '">' +
     markTiles + '</div>' + audioStatus() +
-    '<p class="small audio-credit">' + t('Practice recordings from {vowels} and {sukoon}. Teacher review is pending.', {
-      vowels: '<a href="https://doi.org/10.17632/r5fy2dd98g.1">' + tx('Hijaiyah pronunciation dataset') + '</a>',
-      sukoon: '<a href="https://en.arabicspeechcorpus.com/">' + tx('Arabic Speech Corpus') + '</a>',
+    '<p class="small audio-credit">' + t('Practice recordings from {source} and {jim}. Teacher review is pending.', {
+      source: '<a href="https://en.arabicspeechcorpus.com/">' + tx('Arabic Speech Corpus') + '</a>',
+      jim: '<a href="https://human.libretexts.org/Bookshelves/Languages/Arabic/Arabic_Level_One/05:_Chapter_Five-_Where_Are_You_From/5.01:_The_Letter_Jeem-">' + tx('Hana Kassas’s Jīm lesson') + '</a>',
     }) + '</p>' +
     (letter.joinsNext ? '' : '<p class="small">' + tx('Notice the break after this letter, even in the middle of a word.') + '</p>') +
     '<div class="letter-controls">' +

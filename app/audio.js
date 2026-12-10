@@ -18,8 +18,8 @@ export function readingRecordingId(number, verse = 'full') {
 // See audio/README.md for the source, review scope, and license.
 export const recordings = {
   ...qaidaRecordings,
-  ...Object.fromEntries(letters.flatMap(letter => readingMarks(letter).map(({ recording, url }) => [
-    recording, { url, reader: 'Quran Foundation' },
+  ...Object.fromEntries(letters.flatMap(letter => readingMarks(letter).map(({ recording, file, reader }) => [
+    recording, { file, reader },
   ]))),
   ...Object.fromEntries(letters.flatMap(({ id }) => [
     ['letter-' + id, { file: 'letters/' + id + '.mp3', reader: 'Ruaa GHAREEB', letterPreview: 'sound' }],

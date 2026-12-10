@@ -115,8 +115,7 @@ function letterDetail(letter, progress) {
     '<div><dt>' + tx(label) + '</dt><dd>' + arabic(glyph) + '</dd></div>').join('') + '</dl>';
   const markTiles = readingMarks(letter).map(mark => button(
     '<span>' + speaker + ' ' + tx(mark.label) + '</span>' +
-    arabic(mark.glyph) + '<span class="mark-example">' + arabic(mark.word) +
-    ' <bdi dir="ltr">' + escape(mark.reference) + '</bdi></span>',
+    arabic(mark.glyph) + (mark.spoken === mark.glyph ? '' : '<span class="mark-example">' + arabic(mark.spoken) + '</span>'),
     'audio', mark.recording, 'mark-key',
   )).join('');
   return '<section class="panel letter-detail" aria-label="' + tx('Letter details') + '"><div class="letter-focus">' +
@@ -128,11 +127,13 @@ function letterDetail(letter, progress) {
     '</div></div></div><p>' + tx(letter.cue) + '</p>' +
     '<h3>' + tx('Letter shapes') + '</h3>' + shapes('joining-forms', Object.entries(letterForms(letter))) +
     '<h3>' + tx(letter.id === 'alif' ? 'Hamzah on Alif' : 'With reading marks') + '</h3>' +
-    '<p class="small mark-note">' + t('Tap a mark to hear it in the Quran word shown. Text from {text}. Audio from {source}.', {
-      text: '<a href="https://tanzil.net/">Tanzil</a>',
-      source: '<a href="https://quran.foundation/">' + tx('Quran Foundation') + '</a>',
-    }) + '</p><div class="forms vowel-forms" role="group" aria-label="' + tx('Reading mark examples') + '">' +
+    '<p class="small mark-note">' + tx('Tap to hear the short syllable. Sukoon ends the syllable without adding a vowel.') +
+    '</p><div class="forms vowel-forms" role="group" aria-label="' + tx('Reading mark examples') + '">' +
     markTiles + '</div>' + audioStatus() +
+    '<p class="small audio-credit">' + t('Practice recordings from {vowels} and {sukoon}. Teacher review is pending.', {
+      vowels: '<a href="https://doi.org/10.17632/r5fy2dd98g.1">' + tx('Hijaiyah pronunciation dataset') + '</a>',
+      sukoon: '<a href="https://en.arabicspeechcorpus.com/">' + tx('Arabic Speech Corpus') + '</a>',
+    }) + '</p>' +
     (letter.joinsNext ? '' : '<p class="small">' + tx('Notice the break after this letter, even in the middle of a word.') + '</p>') +
     '<div class="letter-controls">' +
     (position > 0 ? button(tx('Previous'), 'letter-step', letters[position - 1].id, 'secondary') :

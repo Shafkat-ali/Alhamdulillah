@@ -24,7 +24,7 @@ The `joined/` drills play one local recording per tile. Each track uses the labe
 
 Quran word clips demonstrate a mark in a real word. The corpus cards retain their isolated practice forms, and the playable tiles show the exact associated Quran words. Tanween and other endings can sound different in a continuing recitation. The standalone short-vowel teaching bank still needs separately sourced recordings and teacher review.
 
-The alphabet’s 112 reading-mark tiles stream the whole Quran word shown on each tile. Alif tiles use Hamzah. Short-vowel examples place the target before the end of the word, and Sukoon examples place it after a vowel so learners can hear how it closes a syllable. The text is from Tanzil and the recording is streamed from Quran Foundation. The tiles use human recordings in context while isolated teaching clips and teacher review are pending.
+The alphabet’s 112 reading-mark tiles play local human recordings. Fathah, Kasrah, and Dammah play a short syllable. Sukoon uses a short preceding vowel to demonstrate the target consonant closing a syllable. Alif uses Hamzah. These practice recordings are pending Quran teacher review. See [recording credits and excerpt ranges](marks/SOURCES.md).
 
 The audio audit compared all 21 word indexes with the verse text and screened the actual recordings using Arabic speech recognition. Six URLs were corrected after counting only spoken words. All 56 letter-name and sound files matched their labeled AmalKit source files byte for byte. The joined pairs matched their component names in order, and the four Al-Ikhlas files matched their corresponding sections in the full recording. These checks establish the source mapping. Qualified teacher review of pronunciation and recitation remains pending.
 

@@ -3,32 +3,46 @@ import { letters } from '../app/letters.js';
 import { readingMarks } from '../app/reading-marks.js';
 import { recordings } from '../app/audio.js';
 
-test('all alphabet letters have four playable reading marks with matched words', async ({ page }) => {
+test('all alphabet letters play their own short reading-mark recordings', async ({ page }) => {
   test.setTimeout(60000);
-  await page.route('https://audio.qurancdn.com/wbw/*.mp3', route =>
-    route.fulfill({ path: 'audio/letters/ba.mp3', contentType: 'audio/mpeg' }));
+  await page.route('**/audio/marks/*.mp3', route => route.continue());
   await page.goto('./#alphabet');
   const grid = page.getByRole('region', { name: '28 Arabic letters' });
   const marks = page.getByRole('group', { name: 'Reading mark examples' });
+  expect(readingMarks(letters.find(letter => letter.id === 'ba')).map(mark => mark.spoken))
+    .toEqual(['بَ', 'بِ', 'بُ', 'أَبْ']);
+  expect(readingMarks(letters.find(letter => letter.id === 'ta')).at(-1).spoken).toBe('أَتْ');
   for (const letter of letters) {
     await grid.locator('[data-value="' + letter.id + '"]').click();
     const tiles = marks.getByRole('button');
     await expect(tiles).toHaveCount(4);
     for (const [index, example] of readingMarks(letter).entries()) {
       const tile = tiles.nth(index);
-      await expect(tile.locator('[lang="ar"]')).toHaveText([example.glyph, example.word]);
-      expect(example.word).toContain(example.glyph);
-      expect(recordings[example.recording].url).toBe(example.url);
-      const [request] = await Promise.all([
-        page.waitForRequest(request => request.url().startsWith('https://audio.qurancdn.com/wbw/')),
+      const expectedText = example.spoken === example.glyph ? [example.glyph] : [example.glyph, example.spoken];
+      await expect(tile.locator('[lang="ar"]')).toHaveText(expectedText);
+      expect(recordings[example.recording].file).toBe(example.file);
+      const [response] = await Promise.all([
+        page.waitForResponse(response => response.url().includes('/audio/marks/')),
         tile.click(),
       ]);
-      expect(request.url()).toBe(example.url);
-      await expect(tile).toHaveAttribute('data-listening', '');
+      expect(new URL(response.url()).pathname).toBe('/Alhamdulillah/audio/' + example.file);
+      expect(response.ok()).toBe(true);
     }
   }
   await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
   await expect(marks.locator('[data-listening]')).toHaveCount(0);
+  const files = letters.flatMap(letter => readingMarks(letter).map(mark => mark.file));
+  const silentFiles = await page.evaluate(async paths => {
+    const context = new OfflineAudioContext(1, 1, 16000);
+    const silent = [];
+    for (const file of paths) {
+      const response = await fetch('./audio/' + file);
+      const clip = await context.decodeAudioData(await response.arrayBuffer());
+      if (!clip.getChannelData(0).some(sample => Math.abs(sample) > 0.01)) silent.push(file);
+    }
+    return silent;
+  }, files);
+  expect(silentFiles).toEqual([]);
 });
 
 test('shows 28 RTL letters and persists practice for a selected letter', async ({ page }) => {

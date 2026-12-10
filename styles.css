@@ -118,7 +118,7 @@ progress::-moz-progress-bar { background: var(--green); border-radius: 5rem; }
 .letter-key[aria-pressed="true"] { z-index: 1; color: #302919; background: #f2d68b; box-shadow: inset 0 0 0 2px #8e641c; }
 .letter-key:focus-visible { z-index: 2; outline-offset: -4px; }
 .practice-check { position: absolute; bottom: .12rem; right: .25rem; font: 700 .7rem/1 system-ui, sans-serif; color: var(--green); }
-.letter-chart .audio-status { min-height: 1.35rem; margin: .4rem 0 0; }
+.letter-detail .audio-status { min-height: 1.35rem; margin: .4rem 0 0; }
 .letter-focus { display: grid; grid-template-columns: minmax(5rem, .57fr) minmax(0, 1fr); gap: 1rem; align-items: center; }
 .letter-copy h2 { font: 500 clamp(1.65rem, 4vw, 2.6rem)/1.05 var(--serif); margin-bottom: .6rem; }
 .letter-listen, .letter-controls { display: flex; flex-wrap: wrap; gap: .45rem; }
@@ -137,7 +137,13 @@ progress::-moz-progress-bar { background: var(--green); border-radius: 5rem; }
 .audio-credit { margin-top: 1rem; }
 .forms { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .32rem; margin-bottom: .65rem; }
 .forms div { text-align: center; background: #f7f7ef; border-radius: .55rem; padding: .35rem .12rem; }
-.vowel-forms div { background: #eef4ed; }
+.mark-note { margin: .35rem 0 .6rem; }
+.mark-key { display: grid; align-content: start; justify-items: center; gap: .08rem; min-width: 0; padding: .45rem .2rem; border: 1px solid transparent; border-radius: .55rem; background: #eef4ed; color: var(--deep); font-size: .75rem; }
+.mark-key > .arabic { font-size: 2.1rem; line-height: 1.42; }
+.mark-key .mark-example { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .05rem .3rem; font-size: .67rem; color: var(--muted); }
+.mark-example .arabic { font-size: 1.18rem; }
+.mark-key:hover { border-color: var(--green); }
+.mark-key[data-listening] { background: #f8e19c; box-shadow: inset 0 0 0 2px #92621f; }
 .forms dt { font-size: .75rem; color: var(--muted); }
 .forms dd { font-size: 2rem; }
 
@@ -260,6 +266,7 @@ button.practice-glyph:hover { border-color: var(--green); }
   .letter-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 }
 @media (max-width: 36rem) {
+  .vowel-forms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero { display: block; min-height: auto; }
   .hero-art { padding: 1.25rem; }
   .hero-inscription { min-height: 8rem; width: min(15rem, 100%); }

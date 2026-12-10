@@ -1,4 +1,35 @@
 import { test, expect } from '@playwright/test';
+import { letters } from '../app/letters.js';
+import { readingMarks } from '../app/reading-marks.js';
+import { recordings } from '../app/audio.js';
+
+test('all alphabet letters have four playable reading marks with matched words', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.route('https://audio.qurancdn.com/wbw/*.mp3', route =>
+    route.fulfill({ path: 'audio/letters/ba.mp3', contentType: 'audio/mpeg' }));
+  await page.goto('./#alphabet');
+  const grid = page.getByRole('region', { name: '28 Arabic letters' });
+  const marks = page.getByRole('group', { name: 'Reading mark examples' });
+  for (const letter of letters) {
+    await grid.locator('[data-value="' + letter.id + '"]').click();
+    const tiles = marks.getByRole('button');
+    await expect(tiles).toHaveCount(4);
+    for (const [index, example] of readingMarks(letter).entries()) {
+      const tile = tiles.nth(index);
+      await expect(tile.locator('[lang="ar"]')).toHaveText([example.glyph, example.word]);
+      expect(example.word).toContain(example.glyph);
+      expect(recordings[example.recording].url).toBe(example.url);
+      const [request] = await Promise.all([
+        page.waitForRequest(request => request.url().startsWith('https://audio.qurancdn.com/wbw/')),
+        tile.click(),
+      ]);
+      expect(request.url()).toBe(example.url);
+      await expect(tile).toHaveAttribute('data-listening', '');
+    }
+  }
+  await expect(page.locator('.audio-status')).toHaveText('Recording finished.');
+  await expect(marks.locator('[data-listening]')).toHaveCount(0);
+});
 
 test('shows 28 RTL letters and persists practice for a selected letter', async ({ page }) => {
   await page.goto('./#alphabet');

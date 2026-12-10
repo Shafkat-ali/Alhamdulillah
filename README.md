@@ -6,6 +6,7 @@ Alhamdulillah is a self-paced introduction to Quranic Arabic reading for childre
 
 - Choose English or ئۇيغۇرچە (Uyghur) from the header. The browser remembers the choice across pages and reloads. Menus, lesson instructions, quizzes, and listening controls change language. Quranic Arabic and its recorded pronunciation remain in Arabic.
 - Tap any of the 28 alphabet squares or the large letter to alternate between its full name and short sound, starting with the name. Switch the board between isolated, beginning, middle, and final shapes. The selected-letter panel shows reading marks, has separate name and sound buttons, and lets you mark the letter as practiced.
+- Tap Fathah, Kasrah, Dammah, or Sukoon on any alphabet letter to hear the Quran word shown on the tile. Alif uses Hamzah examples. Each tile shows its verse reference.
 - Use a five-region articulation map with keyboard-accessible hotspots and links to relevant letters.
 - Follow 18 lessons in three units. The first unit has single letters, 80 joined-letter drills, the 14 opening-letter patterns, and the three short vowels. The short-word lesson includes an additional 89 distinct two- and three-letter Quran words for listening practice.
 - Practice Tanween, Madd, Sukoon, and Shaddah in Reading Marks. Quran Reading covers selected Quranic words, Makharij, introductory Tajweed, and short surahs.
@@ -45,6 +46,7 @@ In the GitHub repository, choose **Settings → Pages → Build and deployment �
 | `app/curriculum.js` | Units, lesson cards, and quizzes |
 | `app/quran-text.js` | Verbatim Tanzil Uthmani verse text for Al-Fatihah and Juz Amma with its copyright notice |
 | `app/quran-samples.js` | Quran word text, verse references, and matched on-demand audio |
+| `app/reading-marks.js` | Quran word audio examples for all 112 alphabet reading-mark tiles |
 | `app/qaida-practice.js` | Bilingual drill groups, joined-letter combinations, and audio for Quran excerpts |
 | `app/i18n.js`, `app/uyghur-lessons.js` | Browser language preference and Uyghur translations for the interface and course content |
 | `app/main.js` | Navigation and learning interactions |

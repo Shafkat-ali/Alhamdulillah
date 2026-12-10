@@ -41,6 +41,8 @@ const uyghur = {
   'Letter shapes': 'ھەرپ شەكىللىرى',
   'Hamzah on Alif': 'ئەلىف ئۈستىدىكى ھەمزە',
   'With reading marks': 'ئوقۇش بەلگىلىرى بىلەن',
+  'Reading mark examples': 'ئوقۇش بەلگىلىرىنىڭ مىساللىرى',
+  'Tap a mark to hear it in the Quran word shown. Text from {text}. Audio from {source}.': 'بەلگىنى بېسىپ، ئۇنى كۆرسىتىلگەن قۇرئان سۆزىدىن ئاڭلاڭ. تېكىست {text} دىن، ئاۋاز {source} دىن ئېلىندى.',
   'Notice the break after this letter, even in the middle of a word.': 'بۇ ھەرپ سۆزنىڭ ئوتتۇرىسىدىمۇ كېيىنكى ھەرپكە ئۇلانمايدۇ.',
   'Previous': 'ئالدىنقى',
   'Mark as practiced': 'مەشىق قىلىندى دەپ بەلگىلەش',

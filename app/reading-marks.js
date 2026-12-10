@@ -14,8 +14,8 @@ export function readingMarks(letter) {
       glyph,
       spoken: isSukoon ? 'أَ' + glyph : glyph,
       recording: 'reading-mark-' + letter.id + '-' + slug,
-      file: 'marks/' + letter.id + '-' + slug + '.mp3',
-      reader: isSukoon || letter.id === 'nun' ? 'Arabic Speech Corpus' : 'Hijaiyah pronunciation dataset',
+      file: (isSukoon ? 'marks/' : 'marks/short-vowels/') + letter.id + '-' + slug + '.mp3',
+      reader: letter.id === 'jim' && !isSukoon ? 'Hana Kassas' : 'Arabic Speech Corpus',
     };
   });
 }

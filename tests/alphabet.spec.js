@@ -5,12 +5,15 @@ import { recordings } from '../app/audio.js';
 
 test('all alphabet letters play their own short reading-mark recordings', async ({ page }) => {
   test.setTimeout(60000);
-  await page.route('**/audio/marks/*.mp3', route => route.continue());
+  await page.route('**/audio/marks/**/*.mp3', route => route.continue());
   await page.goto('./#alphabet');
   const grid = page.getByRole('region', { name: '28 Arabic letters' });
   const marks = page.getByRole('group', { name: 'Reading mark examples' });
   expect(readingMarks(letters.find(letter => letter.id === 'ba')).map(mark => mark.spoken))
     .toEqual(['بَ', 'بِ', 'بُ', 'أَبْ']);
+  expect(readingMarks(letters.find(letter => letter.id === 'ba')).map(mark => mark.file))
+    .toEqual(['marks/short-vowels/ba-fathah.mp3', 'marks/short-vowels/ba-kasrah.mp3',
+      'marks/short-vowels/ba-dammah.mp3', 'marks/ba-sukoon.mp3']);
   expect(readingMarks(letters.find(letter => letter.id === 'ta')).at(-1).spoken).toBe('أَتْ');
   for (const letter of letters) {
     await grid.locator('[data-value="' + letter.id + '"]').click();
